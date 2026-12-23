@@ -33,4 +33,30 @@ export const courtCreateSchema = z.object({
     )
     .default([]),
 });
-export const courtUpdateSchema = courtCreateSchema.partial();
+// PATCH must not apply creation defaults to omitted fields.
+const fields = courtCreateSchema.shape;
+export const courtUpdateSchema = z.object({
+  name: fields.name.optional(),
+  area: fields.area.optional(),
+  address: fields.address.optional(),
+  surface: fields.surface.removeDefault().optional(),
+  description: fields.description.removeDefault().optional(),
+  priceMinor: fields.priceMinor.optional(),
+  currency: fields.currency.removeDefault().optional(),
+  isActive: z.boolean().optional(),
+  images: fields.images.removeDefault().optional(),
+  slots: z
+    .array(
+      z
+        .object({
+          id: text(120).optional(),
+          startsAt: z.coerce.date(),
+          endsAt: z.coerce.date(),
+          priceMinor: fields.priceMinor,
+        })
+        .refine((slot) => slot.endsAt > slot.startsAt, 'Slot end must be after its start.'),
+    )
+    .optional(),
+});
+export type CourtCreate = z.infer<typeof courtCreateSchema>;
+export type CourtUpdate = z.infer<typeof courtUpdateSchema>;

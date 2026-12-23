@@ -3,6 +3,7 @@ import { requireAuth, requireRole } from '../../middlewares/auth.js';
 import * as c from './court.controller.js';
 export const courtRouter = Router();
 courtRouter.get('/', c.list);
+courtRouter.get('/mine', requireAuth, requireRole('provider', 'admin'), c.mine);
 courtRouter.get('/:id', c.get);
 courtRouter.post('/', requireAuth, requireRole('provider', 'admin'), c.create);
 courtRouter.patch('/:id', requireAuth, requireRole('provider', 'admin'), c.update);

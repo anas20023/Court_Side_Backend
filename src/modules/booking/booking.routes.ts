@@ -8,7 +8,15 @@ bookingRouter.use(requireAuth);
 bookingRouter.get('/', async (req, res) => {
   const page = Math.max(Number(req.query.page) || 1, 1);
   const pageSize = Math.min(Math.max(Number(req.query.pageSize) || 10, 1), 50);
-  res.json(await service.listBookings(req.user!.id, req.user!.role, page, pageSize));
+  res.json(
+    await service.listBookings(
+      req.user!.id,
+      req.user!.role,
+      page,
+      pageSize,
+      req.query.history === 'true',
+    ),
+  );
 });
 bookingRouter.post('/', requireRole('player', 'user'), async (req, res) => {
   const data = bookingCreateSchema.parse(req.body);

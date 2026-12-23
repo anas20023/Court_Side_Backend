@@ -16,13 +16,18 @@ export const listBookings = async (
   role: string,
   page: number,
   pageSize: number,
+  history: boolean,
 ) => {
-  const where =
+  const ownership =
     role === 'admin'
       ? {}
       : role === 'provider'
         ? { courtSlot: { court: { providerId: userId } } }
         : { userId };
+  const status = history
+    ? { in: ['COMPLETED', 'CANCELLED', 'EXPIRED'] }
+    : { notIn: ['COMPLETED', 'CANCELLED', 'EXPIRED'] };
+  const where = { ...ownership, status } as any;
   const [items, total] = await prisma.$transaction([
     prisma.booking.findMany({
       where,
