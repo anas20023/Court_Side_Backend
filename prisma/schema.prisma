@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+}
+datasource db {
+  provider = "postgresql"
+}
+enum Role {
+  user
+  player
+  provider
+  admin
+}
+enum ProviderApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+model User {
+  id String @id
+  name String
+  email String @unique
+  emailVerified Boolean @default(false)
+  image String?
+  role Role @default(player)
+  banned Boolean @default(false)
+  banReason String?
+  banExpires DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+  providerInterest ProviderInterest?
+  courts Court[]
+  sessions Session[]
+  accounts Account[]
+  @@map("user")
+}
+model ProviderInterest {
+  id String @id @default(cuid())
+  userId String @unique
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  location String
+  phoneNumber String
+  email String
+  descriptionMarkdown String @db.Text
+  status ProviderApplicationStatus @default(PENDING)
+  reviewedAt DateTime?
+  rejectionReason String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([status, createdAt])
+}
+model Court {
+  id String @id @default(cuid())
+  providerId String
+  provider User @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  name String
+  area String
+  address String
+  description String @default("") @db.Text
+  surface String @default("")
+  priceMinor Int
+  currency String @default("BDT") @db.Char(3)
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([providerId, isActive])
+  @@index([area])
+}
+model Session {
+  id String @id
+  token String @unique
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("session")
+}
+model Account {
+  id String @id
+  accountId String
+  providerId String
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken String?
+  refreshToken String?
+  idToken String?
+  accessTokenExpiresAt DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope String?
+  password String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([providerId, accountId])
+  @@map("account")
+}
+model Verification {
+  id String @id
+  identifier String
+  value String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([identifier])
+  @@map("verification")
+}
+model Jwks {
+  id String @id
+  publicKey String
+  privateKey String
+  alg String?
+  crv String?
+  createdAt DateTime @default(now())
+  expiresAt DateTime?
+  @@map("jwks")
+}

@@ -1,0 +1,12 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.courtRouter = void 0;
+var express_1 = require("express");
+var auth_js_1 = require("../../middlewares/auth.js");
+var c = require("./court.controller.js");
+exports.courtRouter = (0, express_1.Router)();
+exports.courtRouter.get("/", c.list);
+exports.courtRouter.get("/:id", c.get);
+exports.courtRouter.post("/", auth_js_1.requireAuth, (0, auth_js_1.requireRole)("provider", "admin"), c.create);
+exports.courtRouter.patch("/:id", auth_js_1.requireAuth, (0, auth_js_1.requireRole)("provider", "admin"), c.update);
+exports.courtRouter.delete("/:id", auth_js_1.requireAuth, (0, auth_js_1.requireRole)("provider", "admin"), c.remove);
