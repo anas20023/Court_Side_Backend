@@ -241,6 +241,7 @@ export type CourtSlotWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"CourtSlot"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CourtSlot"> | Date | string
   court?: Prisma.XOR<Prisma.CourtScalarRelationFilter, Prisma.CourtWhereInput>
+  bookings?: Prisma.BookingListRelationFilter
 }
 
 export type CourtSlotOrderByWithRelationInput = {
@@ -253,6 +254,7 @@ export type CourtSlotOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   court?: Prisma.CourtOrderByWithRelationInput
+  bookings?: Prisma.BookingOrderByRelationAggregateInput
 }
 
 export type CourtSlotWhereUniqueInput = Prisma.AtLeast<{
@@ -268,6 +270,7 @@ export type CourtSlotWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"CourtSlot"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CourtSlot"> | Date | string
   court?: Prisma.XOR<Prisma.CourtScalarRelationFilter, Prisma.CourtWhereInput>
+  bookings?: Prisma.BookingListRelationFilter
 }, "id">
 
 export type CourtSlotOrderByWithAggregationInput = {
@@ -309,6 +312,7 @@ export type CourtSlotCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   court: Prisma.CourtCreateNestedOneWithoutSlotsInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutCourtSlotInput
 }
 
 export type CourtSlotUncheckedCreateInput = {
@@ -320,6 +324,7 @@ export type CourtSlotUncheckedCreateInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutCourtSlotInput
 }
 
 export type CourtSlotUpdateInput = {
@@ -331,6 +336,7 @@ export type CourtSlotUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   court?: Prisma.CourtUpdateOneRequiredWithoutSlotsNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutCourtSlotNestedInput
 }
 
 export type CourtSlotUncheckedUpdateInput = {
@@ -342,6 +348,7 @@ export type CourtSlotUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutCourtSlotNestedInput
 }
 
 export type CourtSlotCreateManyInput = {
@@ -427,6 +434,11 @@ export type CourtSlotSumOrderByAggregateInput = {
   priceMinor?: Prisma.SortOrder
 }
 
+export type CourtSlotNullableScalarRelationFilter = {
+  is?: Prisma.CourtSlotWhereInput | null
+  isNot?: Prisma.CourtSlotWhereInput | null
+}
+
 export type CourtSlotCreateNestedManyWithoutCourtInput = {
   create?: Prisma.XOR<Prisma.CourtSlotCreateWithoutCourtInput, Prisma.CourtSlotUncheckedCreateWithoutCourtInput> | Prisma.CourtSlotCreateWithoutCourtInput[] | Prisma.CourtSlotUncheckedCreateWithoutCourtInput[]
   connectOrCreate?: Prisma.CourtSlotCreateOrConnectWithoutCourtInput | Prisma.CourtSlotCreateOrConnectWithoutCourtInput[]
@@ -469,6 +481,22 @@ export type CourtSlotUncheckedUpdateManyWithoutCourtNestedInput = {
   deleteMany?: Prisma.CourtSlotScalarWhereInput | Prisma.CourtSlotScalarWhereInput[]
 }
 
+export type CourtSlotCreateNestedOneWithoutBookingsInput = {
+  create?: Prisma.XOR<Prisma.CourtSlotCreateWithoutBookingsInput, Prisma.CourtSlotUncheckedCreateWithoutBookingsInput>
+  connectOrCreate?: Prisma.CourtSlotCreateOrConnectWithoutBookingsInput
+  connect?: Prisma.CourtSlotWhereUniqueInput
+}
+
+export type CourtSlotUpdateOneWithoutBookingsNestedInput = {
+  create?: Prisma.XOR<Prisma.CourtSlotCreateWithoutBookingsInput, Prisma.CourtSlotUncheckedCreateWithoutBookingsInput>
+  connectOrCreate?: Prisma.CourtSlotCreateOrConnectWithoutBookingsInput
+  upsert?: Prisma.CourtSlotUpsertWithoutBookingsInput
+  disconnect?: Prisma.CourtSlotWhereInput | boolean
+  delete?: Prisma.CourtSlotWhereInput | boolean
+  connect?: Prisma.CourtSlotWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourtSlotUpdateToOneWithWhereWithoutBookingsInput, Prisma.CourtSlotUpdateWithoutBookingsInput>, Prisma.CourtSlotUncheckedUpdateWithoutBookingsInput>
+}
+
 export type CourtSlotCreateWithoutCourtInput = {
   id?: string
   startsAt: Date | string
@@ -477,6 +505,7 @@ export type CourtSlotCreateWithoutCourtInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  bookings?: Prisma.BookingCreateNestedManyWithoutCourtSlotInput
 }
 
 export type CourtSlotUncheckedCreateWithoutCourtInput = {
@@ -487,6 +516,7 @@ export type CourtSlotUncheckedCreateWithoutCourtInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutCourtSlotInput
 }
 
 export type CourtSlotCreateOrConnectWithoutCourtInput = {
@@ -529,6 +559,66 @@ export type CourtSlotScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"CourtSlot"> | Date | string
 }
 
+export type CourtSlotCreateWithoutBookingsInput = {
+  id?: string
+  startsAt: Date | string
+  endsAt: Date | string
+  priceMinor: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  court: Prisma.CourtCreateNestedOneWithoutSlotsInput
+}
+
+export type CourtSlotUncheckedCreateWithoutBookingsInput = {
+  id?: string
+  courtId: string
+  startsAt: Date | string
+  endsAt: Date | string
+  priceMinor: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type CourtSlotCreateOrConnectWithoutBookingsInput = {
+  where: Prisma.CourtSlotWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourtSlotCreateWithoutBookingsInput, Prisma.CourtSlotUncheckedCreateWithoutBookingsInput>
+}
+
+export type CourtSlotUpsertWithoutBookingsInput = {
+  update: Prisma.XOR<Prisma.CourtSlotUpdateWithoutBookingsInput, Prisma.CourtSlotUncheckedUpdateWithoutBookingsInput>
+  create: Prisma.XOR<Prisma.CourtSlotCreateWithoutBookingsInput, Prisma.CourtSlotUncheckedCreateWithoutBookingsInput>
+  where?: Prisma.CourtSlotWhereInput
+}
+
+export type CourtSlotUpdateToOneWithWhereWithoutBookingsInput = {
+  where?: Prisma.CourtSlotWhereInput
+  data: Prisma.XOR<Prisma.CourtSlotUpdateWithoutBookingsInput, Prisma.CourtSlotUncheckedUpdateWithoutBookingsInput>
+}
+
+export type CourtSlotUpdateWithoutBookingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  priceMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  court?: Prisma.CourtUpdateOneRequiredWithoutSlotsNestedInput
+}
+
+export type CourtSlotUncheckedUpdateWithoutBookingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  courtId?: Prisma.StringFieldUpdateOperationsInput | string
+  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  priceMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type CourtSlotCreateManyCourtInput = {
   id?: string
   startsAt: Date | string
@@ -547,6 +637,7 @@ export type CourtSlotUpdateWithoutCourtInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookings?: Prisma.BookingUpdateManyWithoutCourtSlotNestedInput
 }
 
 export type CourtSlotUncheckedUpdateWithoutCourtInput = {
@@ -557,6 +648,7 @@ export type CourtSlotUncheckedUpdateWithoutCourtInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutCourtSlotNestedInput
 }
 
 export type CourtSlotUncheckedUpdateManyWithoutCourtInput = {
@@ -570,6 +662,35 @@ export type CourtSlotUncheckedUpdateManyWithoutCourtInput = {
 }
 
 
+/**
+ * Count Type CourtSlotCountOutputType
+ */
+
+export type CourtSlotCountOutputType = {
+  bookings: number
+}
+
+export type CourtSlotCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  bookings?: boolean | CourtSlotCountOutputTypeCountBookingsArgs
+}
+
+/**
+ * CourtSlotCountOutputType without action
+ */
+export type CourtSlotCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CourtSlotCountOutputType
+   */
+  select?: Prisma.CourtSlotCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * CourtSlotCountOutputType without action
+ */
+export type CourtSlotCountOutputTypeCountBookingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookingWhereInput
+}
+
 
 export type CourtSlotSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -581,6 +702,8 @@ export type CourtSlotSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   createdAt?: boolean
   updatedAt?: boolean
   court?: boolean | Prisma.CourtDefaultArgs<ExtArgs>
+  bookings?: boolean | Prisma.CourtSlot$bookingsArgs<ExtArgs>
+  _count?: boolean | Prisma.CourtSlotCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["courtSlot"]>
 
 export type CourtSlotSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -621,6 +744,8 @@ export type CourtSlotSelectScalar = {
 export type CourtSlotOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "courtId" | "startsAt" | "endsAt" | "priceMinor" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["courtSlot"]>
 export type CourtSlotInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   court?: boolean | Prisma.CourtDefaultArgs<ExtArgs>
+  bookings?: boolean | Prisma.CourtSlot$bookingsArgs<ExtArgs>
+  _count?: boolean | Prisma.CourtSlotCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CourtSlotIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   court?: boolean | Prisma.CourtDefaultArgs<ExtArgs>
@@ -633,6 +758,7 @@ export type $CourtSlotPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   name: "CourtSlot"
   objects: {
     court: Prisma.$CourtPayload<ExtArgs>
+    bookings: Prisma.$BookingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1038,6 +1164,7 @@ readonly fields: CourtSlotFieldRefs;
 export interface Prisma__CourtSlotClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   court<T extends Prisma.CourtDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourtDefaultArgs<ExtArgs>>): Prisma.Prisma__CourtClient<runtime.Types.Result.GetResult<Prisma.$CourtPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  bookings<T extends Prisma.CourtSlot$bookingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourtSlot$bookingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1473,6 +1600,30 @@ export type CourtSlotDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Limit how many CourtSlots to delete.
    */
   limit?: number
+}
+
+/**
+ * CourtSlot.bookings
+ */
+export type CourtSlot$bookingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Booking
+   */
+  select?: Prisma.BookingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Booking
+   */
+  omit?: Prisma.BookingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookingInclude<ExtArgs> | null
+  where?: Prisma.BookingWhereInput
+  orderBy?: Prisma.BookingOrderByWithRelationInput | Prisma.BookingOrderByWithRelationInput[]
+  cursor?: Prisma.BookingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookingScalarFieldEnum | Prisma.BookingScalarFieldEnum[]
 }
 
 /**

@@ -26,3 +26,25 @@ export const ProviderApplicationStatus = {
 } as const
 
 export type ProviderApplicationStatus = (typeof ProviderApplicationStatus)[keyof typeof ProviderApplicationStatus]
+
+
+export const BookingStatus = {
+  PENDING: 'PENDING',
+  PAID: 'PAID',
+  APPROVED: 'APPROVED',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+  EXPIRED: 'EXPIRED'
+} as const
+
+export type BookingStatus = (typeof BookingStatus)[keyof typeof BookingStatus]
+
+
+export const PaymentStatus = {
+  PENDING: 'PENDING',
+  PAID: 'PAID',
+  FAILED: 'FAILED',
+  REFUNDED: 'REFUNDED'
+} as const
+
+export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus]

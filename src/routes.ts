@@ -3,11 +3,13 @@ import { courtRouter } from './modules/court/court.routes.js';
 import { userRouter } from './modules/user/user.routes.js';
 import { overviewRouter } from './modules/overview/overview.routes.js';
 import { mediaRouter } from './modules/media/media.routes.js';
+import { bookingRouter } from './modules/booking/booking.routes.js';
 export const router = Router();
 router.use('/courts', courtRouter);
 router.use('/users', userRouter);
 router.use('/overview', overviewRouter);
 router.use('/media', mediaRouter);
+router.use('/bookings', bookingRouter);
 router.use('/', (req, res) => {
   res.send({
     message: 'Server is running',

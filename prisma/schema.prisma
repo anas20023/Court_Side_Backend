@@ -20,6 +20,22 @@ enum ProviderApplicationStatus {
   REJECTED
 }
 
+enum BookingStatus {
+  PENDING
+  PAID
+  APPROVED
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
 model User {
   id               String            @id
   name             String
@@ -36,6 +52,7 @@ model User {
   courts           Court[]
   sessions         Session[]
   accounts         Account[]
+  bookings         Booking[]
 
   @@map("user")
 }
@@ -92,17 +109,52 @@ model CourtImage {
 }
 
 model CourtSlot {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   courtId    String
-  court      Court    @relation(fields: [courtId], references: [id], onDelete: Cascade)
+  court      Court     @relation(fields: [courtId], references: [id], onDelete: Cascade)
   startsAt   DateTime
   endsAt     DateTime
   priceMinor Int
-  isActive   Boolean  @default(true)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  isActive   Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  bookings   Booking[]
 
   @@index([courtId, startsAt])
+}
+
+model Booking {
+  id             String        @id @default(cuid())
+  userId         String
+  user           User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  courtSlotId    String?
+  courtSlot      CourtSlot?    @relation(fields: [courtSlotId], references: [id], onDelete: Restrict)
+  idempotencyKey String
+  status         BookingStatus @default(PENDING)
+  holdExpiresAt  DateTime
+  payment        Payment?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+  @@index([status, holdExpiresAt])
+  @@index([courtSlotId])
+}
+
+model Payment {
+  bookingId        String        @id
+  booking          Booking       @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  amountMinor      Int
+  currency         String        @db.Char(3)
+  status           PaymentStatus @default(PENDING)
+  checkoutId       String?       @unique
+  gatewayPaymentId String?       @unique
+  paidAt           DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([status, createdAt])
 }
 
 model Session {
