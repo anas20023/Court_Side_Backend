@@ -10,6 +10,6 @@ const schema = z.object({
   SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_USER: z.string().optional(),
   SMTP_PASSWORD: z.string().optional(),
-  MAIL_FROM: z.string().email().optional(),
+  MAIL_FROM: z.string().optional(),
 });
 export const env = schema.parse(process.env);

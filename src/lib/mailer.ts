@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
+import { renderCourtSideEmail } from './email-template.js';
 const transporter =
   env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASSWORD && env.MAIL_FROM
     ? nodemailer.createTransport({
@@ -20,12 +21,21 @@ export async function sendProviderDecisionEmail(
     return;
   }
   const approved = status === 'APPROVED';
+  const subject = approved
+    ? 'Your CourtSide provider application was approved'
+    : 'Update on your CourtSide provider application';
   await transporter.sendMail({
     from: env.MAIL_FROM,
     to,
-    subject: approved
-      ? 'Your CourtSide provider application was approved'
-      : 'Update on your CourtSide provider application',
+    subject,
     text: `Hi ${name},\n\nYour provider application has been ${approved ? 'approved' : 'rejected'}.${reason ? `\n\nReason: ${reason}` : ''}\n\nCourtSide`,
+    html: renderCourtSideEmail({
+      eyebrow: 'Provider application',
+      title: approved ? 'You are ready to publish.' : 'Your application needs an update.',
+      greeting: `Hi ${name},`,
+      message: `Your provider application has been ${approved ? 'approved' : 'rejected'}.${reason ? `\n\nReason: ${reason}` : ''}`,
+      ctaLabel: approved ? 'Open provider dashboard' : 'Review your application',
+      ctaUrl: `${env.CLIENT_URL}/dashboard/${approved ? 'provider' : 'player'}`,
+    }),
   });
 }
