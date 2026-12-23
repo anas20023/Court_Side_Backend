@@ -3,20 +3,44 @@ import { prisma } from '../../lib/prisma.js';
 import { AppError } from '../../lib/app-error.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 
-function availableSlots(max?: number): Prisma.CourtSlotWhereInput {
-  return {
-    isActive: true,
-    startsAt: { gt: new Date() },
-    bookings: { none: { status: { notIn: ['CANCELLED', 'EXPIRED'] } } },
-    ...(max !== undefined && { priceMinor: { lte: max } }),
-  };
-}
-function publicDetails(where = availableSlots()) {
+import { occurrence, scheduleDate } from './schedule.js';
+
+function publicDetails(day: string, max?: number) {
   return {
     provider: { select: { id: true, name: true } },
     images: { orderBy: { position: 'asc' } },
-    slots: { where, orderBy: { startsAt: 'asc' } },
-  } as const;
+    slots: {
+      where: max === undefined ? {} : { priceMinor: { lte: max } },
+      orderBy: { startsAt: 'asc' },
+      include: {
+        bookings: {
+          where: { bookingDate: new Date(day), status: { notIn: ['CANCELLED', 'EXPIRED'] } },
+          select: { id: true },
+          take: 1,
+        },
+      },
+    },
+  } satisfies Prisma.CourtInclude;
+}
+type ScheduleCourt = Prisma.CourtGetPayload<{ include: ReturnType<typeof publicDetails> }>;
+function present(court: ScheduleCourt, day: string) {
+  return {
+    ...court,
+    date: day,
+    slots: court.slots.map(({ bookings, ...slot }) => {
+      const times = occurrence(day, slot);
+      const status = bookings.length
+        ? 'booked'
+        : !slot.isActive
+          ? 'unavailable'
+          : times.endsAt <= new Date()
+            ? 'ended'
+            : times.startsAt <= new Date()
+              ? 'in-progress'
+              : 'available';
+      return { ...slot, ...times, status };
+    }),
+  };
 }
 function courtFilter(q?: string, area?: string): Prisma.CourtWhereInput {
   return {
@@ -33,24 +57,28 @@ function courtFilter(q?: string, area?: string): Prisma.CourtWhereInput {
       : {}),
   };
 }
-export const listCourts = (q?: string, area?: string, page = 1, pageSize = 10) =>
-  prisma.court.findMany({
+export const listCourts = async (q?: string, area?: string, page = 1, pageSize = 10) => {
+  const day = scheduleDate(undefined);
+  const courts = await prisma.court.findMany({
     where: courtFilter(q, area),
     orderBy: { createdAt: 'desc' },
     skip: (page - 1) * pageSize,
     take: pageSize,
-    include: publicDetails(),
+    include: publicDetails(day),
   });
-
+  return courts.map((court) => present(court, day));
+};
 export async function browseCourts(
   q: string,
   area: string,
   max: number | undefined,
   sort: string,
   page: number,
+  requestedDate?: unknown,
 ) {
   const pageSize = 6;
-  const slots = availableSlots(max);
+  const day = scheduleDate(requestedDate);
+  const slots: Prisma.CourtSlotWhereInput = max === undefined ? {} : { priceMinor: { lte: max } };
   const where = courtFilter(q, area);
   if (max !== undefined) where.slots = { some: slots };
   const [areas, total] = await Promise.all([
@@ -65,10 +93,16 @@ export async function browseCourts(
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(page, totalPages);
   const skip = (current - 1) * pageSize;
-  const include = publicDetails(slots);
-  const meta = { areas: areas.map((item) => item.area), total, totalPages, page: current };
+  const include = publicDetails(day, max);
+  const meta = {
+    date: day,
+    areas: areas.map((item) => item.area),
+    total,
+    totalPages,
+    page: current,
+  };
   if (sort === 'price-low' || sort === 'price-high') {
-    // Rank by the cheapest bookable slot. Courts without availability come last.
+    // Rank by the cheapest listed slot. Courts without availability come last.
     const ranked = await prisma.courtSlot.groupBy({
       by: ['courtId'],
       where: { ...slots, court: where },
@@ -97,26 +131,29 @@ export async function browseCourts(
         })),
       );
     }
-    return { ...meta, items };
+    return { ...meta, items: items.map((item) => present(item, day)) };
   }
   return {
     ...meta,
-    items: await prisma.court.findMany({
-      where,
-      include,
-      orderBy: [{ name: 'asc' }, { id: 'asc' }],
-      skip,
-      take: pageSize,
-    }),
+    items: (
+      await prisma.court.findMany({
+        where,
+        include,
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        skip,
+        take: pageSize,
+      })
+    ).map((item) => present(item, day)),
   };
 }
-export const getCourt = async (id: string) => {
+export const getCourt = async (id: string, requestedDate?: unknown) => {
+  const day = scheduleDate(requestedDate);
   const court = await prisma.court.findUnique({
     where: { id, isActive: true },
-    include: publicDetails(),
+    include: publicDetails(day),
   });
   if (!court) throw new AppError(404, 'Court not found');
-  return court;
+  return present(court, day);
 };
 export const listProviderCourts = async (providerId: string, page = 1, pageSize = 10) => {
   const where = { providerId };
@@ -138,8 +175,8 @@ export const listProviderCourts = async (providerId: string, page = 1, pageSize 
   ]);
   return { items, meta: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) } };
 };
-export function validateSchedule(slots: { startsAt: Date; endsAt: Date }[]) {
-  const ordered = [...slots].sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+export function validateSchedule(slots: { startsAt: string; endsAt: string }[]) {
+  const ordered = [...slots].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   for (const [index, slot] of ordered.entries()) {
     if (slot.endsAt <= slot.startsAt)
       throw new AppError(422, 'Each slot must end after it starts.');
@@ -149,7 +186,7 @@ export function validateSchedule(slots: { startsAt: Date; endsAt: Date }[]) {
 }
 
 export const createCourt = (providerId: string, data: CourtCreate) => {
-  validateSchedule(data.slots.filter((slot) => slot.isActive));
+  validateSchedule(data.slots);
   return prisma.court.create({
     data: {
       ...data,
@@ -195,7 +232,11 @@ export const updateCourt = async (
         continue;
       }
       const result = await tx.courtSlot.updateMany({
-        where: { id: slotId, courtId: id, bookings: { none: {} } },
+        where: {
+          id: slotId,
+          courtId: id,
+          OR: [{ bookings: { none: {} } }, { startsAt: changes.startsAt, endsAt: changes.endsAt }],
+        },
         data: changes,
       });
       if (!result.count)
@@ -212,7 +253,7 @@ export const updateCourt = async (
         slots: { orderBy: { startsAt: 'asc' } },
       },
     });
-    if (slots?.length) validateSchedule(updated.slots.filter((slot) => slot.isActive));
+    if (slots?.length) validateSchedule(updated.slots);
     return updated;
   });
 };

@@ -164,6 +164,7 @@ export const BookingScalarFieldEnum = {
   userId: 'userId',
   slotId: 'slotId',
   courtSlotId: 'courtSlotId',
+  bookingDate: 'bookingDate',
   idempotencyKey: 'idempotencyKey',
   status: 'status',
   holdExpiresAt: 'holdExpiresAt',

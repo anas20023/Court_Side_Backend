@@ -1,3 +1,4 @@
+import { clockTime } from './schedule.js';
 import { z } from 'zod';
 const text = (max: number) => z.string().trim().min(1).max(max);
 export const courtCreateSchema = z.object({
@@ -25,8 +26,8 @@ export const courtCreateSchema = z.object({
   slots: z
     .array(
       z.object({
-        startsAt: z.coerce.date(),
-        endsAt: z.coerce.date(),
+        startsAt: clockTime,
+        endsAt: clockTime,
         priceMinor: z.number().int().nonnegative().max(100000000),
         isActive: z.boolean().default(true),
       }),
@@ -50,9 +51,10 @@ export const courtUpdateSchema = z.object({
       z
         .object({
           id: text(120).optional(),
-          startsAt: z.coerce.date(),
-          endsAt: z.coerce.date(),
+          startsAt: clockTime,
+          endsAt: clockTime,
           priceMinor: fields.priceMinor,
+          isActive: z.boolean().optional(),
         })
         .refine((slot) => slot.endsAt > slot.startsAt, 'Slot end must be after its start.'),
     )

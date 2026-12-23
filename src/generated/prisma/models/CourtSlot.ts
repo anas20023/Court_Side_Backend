@@ -37,8 +37,8 @@ export type CourtSlotSumAggregateOutputType = {
 export type CourtSlotMinAggregateOutputType = {
   id: string | null
   courtId: string | null
-  startsAt: Date | null
-  endsAt: Date | null
+  startsAt: string | null
+  endsAt: string | null
   priceMinor: number | null
   isActive: boolean | null
   createdAt: Date | null
@@ -48,8 +48,8 @@ export type CourtSlotMinAggregateOutputType = {
 export type CourtSlotMaxAggregateOutputType = {
   id: string | null
   courtId: string | null
-  startsAt: Date | null
-  endsAt: Date | null
+  startsAt: string | null
+  endsAt: string | null
   priceMinor: number | null
   isActive: boolean | null
   createdAt: Date | null
@@ -200,8 +200,8 @@ export type CourtSlotGroupByArgs<ExtArgs extends runtime.Types.Extensions.Intern
 export type CourtSlotGroupByOutputType = {
   id: string
   courtId: string
-  startsAt: Date
-  endsAt: Date
+  startsAt: string
+  endsAt: string
   priceMinor: number
   isActive: boolean
   createdAt: Date
@@ -234,8 +234,8 @@ export type CourtSlotWhereInput = {
   NOT?: Prisma.CourtSlotWhereInput | Prisma.CourtSlotWhereInput[]
   id?: Prisma.StringFilter<"CourtSlot"> | string
   courtId?: Prisma.StringFilter<"CourtSlot"> | string
-  startsAt?: Prisma.DateTimeFilter<"CourtSlot"> | Date | string
-  endsAt?: Prisma.DateTimeFilter<"CourtSlot"> | Date | string
+  startsAt?: Prisma.StringFilter<"CourtSlot"> | string
+  endsAt?: Prisma.StringFilter<"CourtSlot"> | string
   priceMinor?: Prisma.IntFilter<"CourtSlot"> | number
   isActive?: Prisma.BoolFilter<"CourtSlot"> | boolean
   createdAt?: Prisma.DateTimeFilter<"CourtSlot"> | Date | string
@@ -263,8 +263,8 @@ export type CourtSlotWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.CourtSlotWhereInput[]
   NOT?: Prisma.CourtSlotWhereInput | Prisma.CourtSlotWhereInput[]
   courtId?: Prisma.StringFilter<"CourtSlot"> | string
-  startsAt?: Prisma.DateTimeFilter<"CourtSlot"> | Date | string
-  endsAt?: Prisma.DateTimeFilter<"CourtSlot"> | Date | string
+  startsAt?: Prisma.StringFilter<"CourtSlot"> | string
+  endsAt?: Prisma.StringFilter<"CourtSlot"> | string
   priceMinor?: Prisma.IntFilter<"CourtSlot"> | number
   isActive?: Prisma.BoolFilter<"CourtSlot"> | boolean
   createdAt?: Prisma.DateTimeFilter<"CourtSlot"> | Date | string
@@ -295,8 +295,8 @@ export type CourtSlotScalarWhereWithAggregatesInput = {
   NOT?: Prisma.CourtSlotScalarWhereWithAggregatesInput | Prisma.CourtSlotScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"CourtSlot"> | string
   courtId?: Prisma.StringWithAggregatesFilter<"CourtSlot"> | string
-  startsAt?: Prisma.DateTimeWithAggregatesFilter<"CourtSlot"> | Date | string
-  endsAt?: Prisma.DateTimeWithAggregatesFilter<"CourtSlot"> | Date | string
+  startsAt?: Prisma.StringWithAggregatesFilter<"CourtSlot"> | string
+  endsAt?: Prisma.StringWithAggregatesFilter<"CourtSlot"> | string
   priceMinor?: Prisma.IntWithAggregatesFilter<"CourtSlot"> | number
   isActive?: Prisma.BoolWithAggregatesFilter<"CourtSlot"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CourtSlot"> | Date | string
@@ -305,8 +305,8 @@ export type CourtSlotScalarWhereWithAggregatesInput = {
 
 export type CourtSlotCreateInput = {
   id?: string
-  startsAt: Date | string
-  endsAt: Date | string
+  startsAt: string
+  endsAt: string
   priceMinor: number
   isActive?: boolean
   createdAt?: Date | string
@@ -318,8 +318,8 @@ export type CourtSlotCreateInput = {
 export type CourtSlotUncheckedCreateInput = {
   id?: string
   courtId: string
-  startsAt: Date | string
-  endsAt: Date | string
+  startsAt: string
+  endsAt: string
   priceMinor: number
   isActive?: boolean
   createdAt?: Date | string
@@ -329,8 +329,8 @@ export type CourtSlotUncheckedCreateInput = {
 
 export type CourtSlotUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startsAt?: Prisma.StringFieldUpdateOperationsInput | string
+  endsAt?: Prisma.StringFieldUpdateOperationsInput | string
   priceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -342,8 +342,8 @@ export type CourtSlotUpdateInput = {
 export type CourtSlotUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   courtId?: Prisma.StringFieldUpdateOperationsInput | string
-  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startsAt?: Prisma.StringFieldUpdateOperationsInput | string
+  endsAt?: Prisma.StringFieldUpdateOperationsInput | string
   priceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -354,8 +354,8 @@ export type CourtSlotUncheckedUpdateInput = {
 export type CourtSlotCreateManyInput = {
   id?: string
   courtId: string
-  startsAt: Date | string
-  endsAt: Date | string
+  startsAt: string
+  endsAt: string
   priceMinor: number
   isActive?: boolean
   createdAt?: Date | string
@@ -364,8 +364,8 @@ export type CourtSlotCreateManyInput = {
 
 export type CourtSlotUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startsAt?: Prisma.StringFieldUpdateOperationsInput | string
+  endsAt?: Prisma.StringFieldUpdateOperationsInput | string
   priceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -375,8 +375,8 @@ export type CourtSlotUpdateManyMutationInput = {
 export type CourtSlotUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   courtId?: Prisma.StringFieldUpdateOperationsInput | string
-  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startsAt?: Prisma.StringFieldUpdateOperationsInput | string
+  endsAt?: Prisma.StringFieldUpdateOperationsInput | string
   priceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -499,8 +499,8 @@ export type CourtSlotUpdateOneWithoutBookingsNestedInput = {
 
 export type CourtSlotCreateWithoutCourtInput = {
   id?: string
-  startsAt: Date | string
-  endsAt: Date | string
+  startsAt: string
+  endsAt: string
   priceMinor: number
   isActive?: boolean
   createdAt?: Date | string
@@ -510,8 +510,8 @@ export type CourtSlotCreateWithoutCourtInput = {
 
 export type CourtSlotUncheckedCreateWithoutCourtInput = {
   id?: string
-  startsAt: Date | string
-  endsAt: Date | string
+  startsAt: string
+  endsAt: string
   priceMinor: number
   isActive?: boolean
   createdAt?: Date | string
@@ -551,8 +551,8 @@ export type CourtSlotScalarWhereInput = {
   NOT?: Prisma.CourtSlotScalarWhereInput | Prisma.CourtSlotScalarWhereInput[]
   id?: Prisma.StringFilter<"CourtSlot"> | string
   courtId?: Prisma.StringFilter<"CourtSlot"> | string
-  startsAt?: Prisma.DateTimeFilter<"CourtSlot"> | Date | string
-  endsAt?: Prisma.DateTimeFilter<"CourtSlot"> | Date | string
+  startsAt?: Prisma.StringFilter<"CourtSlot"> | string
+  endsAt?: Prisma.StringFilter<"CourtSlot"> | string
   priceMinor?: Prisma.IntFilter<"CourtSlot"> | number
   isActive?: Prisma.BoolFilter<"CourtSlot"> | boolean
   createdAt?: Prisma.DateTimeFilter<"CourtSlot"> | Date | string
@@ -561,8 +561,8 @@ export type CourtSlotScalarWhereInput = {
 
 export type CourtSlotCreateWithoutBookingsInput = {
   id?: string
-  startsAt: Date | string
-  endsAt: Date | string
+  startsAt: string
+  endsAt: string
   priceMinor: number
   isActive?: boolean
   createdAt?: Date | string
@@ -573,8 +573,8 @@ export type CourtSlotCreateWithoutBookingsInput = {
 export type CourtSlotUncheckedCreateWithoutBookingsInput = {
   id?: string
   courtId: string
-  startsAt: Date | string
-  endsAt: Date | string
+  startsAt: string
+  endsAt: string
   priceMinor: number
   isActive?: boolean
   createdAt?: Date | string
@@ -599,8 +599,8 @@ export type CourtSlotUpdateToOneWithWhereWithoutBookingsInput = {
 
 export type CourtSlotUpdateWithoutBookingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startsAt?: Prisma.StringFieldUpdateOperationsInput | string
+  endsAt?: Prisma.StringFieldUpdateOperationsInput | string
   priceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -611,8 +611,8 @@ export type CourtSlotUpdateWithoutBookingsInput = {
 export type CourtSlotUncheckedUpdateWithoutBookingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   courtId?: Prisma.StringFieldUpdateOperationsInput | string
-  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startsAt?: Prisma.StringFieldUpdateOperationsInput | string
+  endsAt?: Prisma.StringFieldUpdateOperationsInput | string
   priceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -621,8 +621,8 @@ export type CourtSlotUncheckedUpdateWithoutBookingsInput = {
 
 export type CourtSlotCreateManyCourtInput = {
   id?: string
-  startsAt: Date | string
-  endsAt: Date | string
+  startsAt: string
+  endsAt: string
   priceMinor: number
   isActive?: boolean
   createdAt?: Date | string
@@ -631,8 +631,8 @@ export type CourtSlotCreateManyCourtInput = {
 
 export type CourtSlotUpdateWithoutCourtInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startsAt?: Prisma.StringFieldUpdateOperationsInput | string
+  endsAt?: Prisma.StringFieldUpdateOperationsInput | string
   priceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -642,8 +642,8 @@ export type CourtSlotUpdateWithoutCourtInput = {
 
 export type CourtSlotUncheckedUpdateWithoutCourtInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startsAt?: Prisma.StringFieldUpdateOperationsInput | string
+  endsAt?: Prisma.StringFieldUpdateOperationsInput | string
   priceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -653,8 +653,8 @@ export type CourtSlotUncheckedUpdateWithoutCourtInput = {
 
 export type CourtSlotUncheckedUpdateManyWithoutCourtInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startsAt?: Prisma.StringFieldUpdateOperationsInput | string
+  endsAt?: Prisma.StringFieldUpdateOperationsInput | string
   priceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -763,8 +763,8 @@ export type $CourtSlotPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     courtId: string
-    startsAt: Date
-    endsAt: Date
+    startsAt: string
+    endsAt: string
     priceMinor: number
     isActive: boolean
     createdAt: Date
@@ -1196,8 +1196,8 @@ export interface Prisma__CourtSlotClient<T, Null = never, ExtArgs extends runtim
 export interface CourtSlotFieldRefs {
   readonly id: Prisma.FieldRef<"CourtSlot", 'String'>
   readonly courtId: Prisma.FieldRef<"CourtSlot", 'String'>
-  readonly startsAt: Prisma.FieldRef<"CourtSlot", 'DateTime'>
-  readonly endsAt: Prisma.FieldRef<"CourtSlot", 'DateTime'>
+  readonly startsAt: Prisma.FieldRef<"CourtSlot", 'String'>
+  readonly endsAt: Prisma.FieldRef<"CourtSlot", 'String'>
   readonly priceMinor: Prisma.FieldRef<"CourtSlot", 'Int'>
   readonly isActive: Prisma.FieldRef<"CourtSlot", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"CourtSlot", 'DateTime'>

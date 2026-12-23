@@ -1,3 +1,4 @@
+import { occurrence, scheduleDate } from '../court/schedule.js';
 import { prisma } from '../../lib/prisma.js';
 import { AppError } from '../../lib/app-error.js';
 
@@ -38,13 +39,28 @@ export const listBookings = async (
     }),
     prisma.booking.count({ where }),
   ]);
-  return { items, meta: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) } };
+  return {
+    items: items.map((item) =>
+      item.courtSlot && item.bookingDate
+        ? {
+            ...item,
+            courtSlot: {
+              ...item.courtSlot,
+              ...occurrence(item.bookingDate.toISOString().slice(0, 10), item.courtSlot),
+              priceMinor: item.payment?.amountMinor ?? item.courtSlot.priceMinor,
+            },
+          }
+        : item,
+    ),
+    meta: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) },
+  };
 };
 
 export const createBooking = async (
   userId: string,
   courtSlotId: string,
   idempotencyKey: string,
+  day: string,
   expected?: { priceMinor: number; startsAt: string; endsAt: string; currency: string },
 ) => {
   const retry = async () => {
@@ -52,12 +68,17 @@ export const createBooking = async (
       where: { userId_idempotencyKey: { userId, idempotencyKey } },
       include: bookingInclude,
     });
-    if (existing && existing.courtSlotId !== courtSlotId)
+    if (
+      existing &&
+      (existing.courtSlotId !== courtSlotId ||
+        existing.bookingDate?.toISOString().slice(0, 10) !== day)
+    )
       throw new AppError(409, 'Booking key already used for another slot.');
     return existing;
   };
   const previous = await retry();
   if (previous) return previous;
+  scheduleDate(day);
   try {
     return await prisma.$transaction(async (tx) => {
       // Lock the schedule against provider edits while checking the quoted time and price.
@@ -66,13 +87,16 @@ export const createBooking = async (
         where: { id: courtSlotId },
         include: { court: { select: { currency: true, isActive: true } } },
       });
-      if (!slot?.isActive || !slot.court.isActive || slot.startsAt <= new Date())
+      if (!slot?.isActive || !slot.court.isActive)
         throw new AppError(409, 'This slot is no longer available. Choose another time.');
+      const times = occurrence(day, slot);
+      if (times.startsAt <= new Date())
+        throw new AppError(409, 'That time has already started. Select another slot or date.');
       if (
         expected &&
         (slot.priceMinor !== expected.priceMinor ||
-          slot.startsAt.toISOString() !== expected.startsAt ||
-          slot.endsAt.toISOString() !== expected.endsAt ||
+          times.startsAt.toISOString() !== expected.startsAt ||
+          times.endsAt.toISOString() !== expected.endsAt ||
           slot.court.currency !== expected.currency)
       )
         throw new AppError(
@@ -83,6 +107,7 @@ export const createBooking = async (
         data: {
           userId,
           courtSlotId,
+          bookingDate: new Date(day),
           idempotencyKey,
           holdExpiresAt: new Date(Date.now() + 15 * 60 * 1000),
           payment: { create: { amountMinor: slot.priceMinor, currency: slot.court.currency } },

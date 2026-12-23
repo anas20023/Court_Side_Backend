@@ -27,6 +27,7 @@ bookingRouter.post('/', requireRole('player', 'user'), async (req, res) => {
         req.user!.id,
         data.courtSlotId,
         data.idempotencyKey,
+        data.date,
         data.expected,
       ),
     );

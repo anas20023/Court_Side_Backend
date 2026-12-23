@@ -14,7 +14,7 @@ export const mine: RequestHandler = async (req, res) => {
   res.json(await service.listProviderCourts(req.user!.id, page, pageSize));
 };
 export const get: RequestHandler = async (req, res) =>
-  res.json(await service.getCourt(String(req.params.id)));
+  res.json(await service.getCourt(String(req.params.id), req.query.date));
 export const create: RequestHandler = async (req, res) =>
   res.status(201).json(await service.createCourt(req.user!.id, courtCreateSchema.parse(req.body)));
 export const update: RequestHandler = async (req, res) =>
@@ -40,6 +40,7 @@ export const browse: RequestHandler = async (req, res) => {
       Number.isSafeInteger(limit) && limit > 0 && limit <= 21474836 ? limit * 100 : undefined,
       String(sort),
       Math.max(1, Math.floor(Number(page) || 1)),
+      req.query.date,
     ),
   );
 };

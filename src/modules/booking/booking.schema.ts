@@ -1,6 +1,8 @@
+import { calendarDate } from '../court/schedule.js';
 import { z } from 'zod';
 
 export const bookingCreateSchema = z.object({
+  date: calendarDate,
   courtSlotId: z.string().min(1, 'Choose an available court slot'),
   expected: z
     .object({

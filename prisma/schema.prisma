@@ -112,8 +112,8 @@ model CourtSlot {
   id         String    @id @default(cuid())
   courtId    String
   court      Court     @relation(fields: [courtId], references: [id], onDelete: Cascade)
-  startsAt   DateTime
-  endsAt     DateTime
+  startsAt   String    @db.VarChar(5)
+  endsAt     String    @db.VarChar(5)
   priceMinor Int
   isActive   Boolean   @default(true)
   createdAt  DateTime  @default(now())
@@ -129,6 +129,7 @@ model Booking {
   user           User          @relation(fields: [userId], references: [id], onDelete: Restrict)
   slotId         String?
   courtSlotId    String?
+  bookingDate    DateTime?     @db.Date
   courtSlot      CourtSlot?    @relation(fields: [courtSlotId], references: [id], onDelete: Restrict)
   idempotencyKey String
   status         BookingStatus @default(PENDING)
