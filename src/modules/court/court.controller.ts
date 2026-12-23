@@ -1,8 +1,13 @@
 import type { RequestHandler } from 'express';
 import { courtCreateSchema, courtUpdateSchema } from './court.schema.js';
 import * as service from './court.service.js';
-export const list: RequestHandler = async (req, res) =>
-  res.json(await service.listCourts(req.query.q as string, req.query.area as string));
+export const list: RequestHandler = async (req, res) => {
+  const page = Math.max(Number(req.query.page) || 1, 1);
+  const pageSize = Math.min(Math.max(Number(req.query.pageSize) || 10, 1), 50);
+  res.json(
+    await service.listCourts(req.query.q as string, req.query.area as string, page, pageSize),
+  );
+};
 export const get: RequestHandler = async (req, res) =>
   res.json(await service.getCourt(String(req.params.id)));
 export const create: RequestHandler = async (req, res) =>

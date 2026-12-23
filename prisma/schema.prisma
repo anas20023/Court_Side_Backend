@@ -58,22 +58,51 @@ model ProviderInterest {
 }
 
 model Court {
-  id          String   @id @default(cuid())
+  id          String       @id @default(cuid())
   providerId  String
-  provider    User     @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  provider    User         @relation(fields: [providerId], references: [id], onDelete: Restrict)
   name        String
   area        String
   address     String
-  description String   @default("") @db.Text
-  surface     String   @default("")
+  description String       @default("") @db.Text
+  surface     String       @default("")
   priceMinor  Int
-  currency    String   @default("BDT") @db.Char(3)
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  currency    String       @default("BDT") @db.Char(3)
+  isActive    Boolean      @default(true)
+  images      CourtImage[]
+  slots       CourtSlot[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 
   @@index([providerId, isActive])
   @@index([area])
+}
+
+model CourtImage {
+  id        String   @id @default(cuid())
+  courtId   String
+  court     Court    @relation(fields: [courtId], references: [id], onDelete: Cascade)
+  url       String
+  fileId    String
+  alt       String   @default("")
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([courtId, position])
+}
+
+model CourtSlot {
+  id         String   @id @default(cuid())
+  courtId    String
+  court      Court    @relation(fields: [courtId], references: [id], onDelete: Cascade)
+  startsAt   DateTime
+  endsAt     DateTime
+  priceMinor Int
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([courtId, startsAt])
 }
 
 model Session {

@@ -1,6 +1,6 @@
 import { prisma } from '../../lib/prisma.js';
 import { AppError } from '../../lib/app-error.js';
-export const listCourts = (q?: string, area?: string) =>
+export const listCourts = (q?: string, area?: string, page = 1, pageSize = 10) =>
   prisma.court.findMany({
     where: {
       isActive: true,
@@ -16,18 +16,45 @@ export const listCourts = (q?: string, area?: string) =>
         : {}),
     },
     orderBy: { createdAt: 'desc' },
-    include: { provider: { select: { id: true, name: true } } },
+    skip: (page - 1) * pageSize,
+    take: pageSize,
+    include: {
+      provider: { select: { id: true, name: true } },
+      images: { orderBy: { position: 'asc' } },
+      slots: {
+        where: { isActive: true, startsAt: { gte: new Date() } },
+        orderBy: { startsAt: 'asc' },
+        take: 20,
+      },
+    },
   });
 export const getCourt = async (id: string) => {
   const court = await prisma.court.findUnique({
     where: { id },
-    include: { provider: { select: { id: true, name: true } } },
+    include: {
+      provider: { select: { id: true, name: true } },
+      images: { orderBy: { position: 'asc' } },
+      slots: {
+        where: { isActive: true, startsAt: { gte: new Date() } },
+        orderBy: { startsAt: 'asc' },
+      },
+    },
   });
   if (!court) throw new AppError(404, 'Court not found');
   return court;
 };
-export const createCourt = (providerId: string, data: object) =>
-  prisma.court.create({ data: { ...data, providerId } as never });
+export const createCourt = (providerId: string, data: any) =>
+  prisma.court.create({
+    data: {
+      ...data,
+      providerId,
+      images: {
+        create: data.images.map((image: any, position: number) => ({ ...image, position })),
+      },
+      slots: { create: data.slots },
+    },
+    include: { images: true, slots: true },
+  });
 export const updateCourt = async (
   id: string,
   providerId: string,

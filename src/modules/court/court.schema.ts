@@ -12,5 +12,25 @@ export const courtCreateSchema = z.object({
     .regex(/^[A-Z]{3}$/)
     .default('BDT'),
   isActive: z.boolean().default(true),
+  images: z
+    .array(
+      z.object({
+        url: z.string().url(),
+        fileId: z.string().min(1),
+        alt: z.string().trim().max(160).default(''),
+      }),
+    )
+    .max(3)
+    .default([]),
+  slots: z
+    .array(
+      z.object({
+        startsAt: z.coerce.date(),
+        endsAt: z.coerce.date(),
+        priceMinor: z.number().int().nonnegative().max(100000000),
+        isActive: z.boolean().default(true),
+      }),
+    )
+    .default([]),
 });
 export const courtUpdateSchema = courtCreateSchema.partial();

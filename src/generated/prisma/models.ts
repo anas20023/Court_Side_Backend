@@ -11,6 +11,8 @@
 export type * from './models/User.js'
 export type * from './models/ProviderInterest.js'
 export type * from './models/Court.js'
+export type * from './models/CourtImage.js'
+export type * from './models/CourtSlot.js'
 export type * from './models/Session.js'
 export type * from './models/Account.js'
 export type * from './models/Verification.js'

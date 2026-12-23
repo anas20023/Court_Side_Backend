@@ -400,6 +400,8 @@ export const ModelName = {
   User: 'User',
   ProviderInterest: 'ProviderInterest',
   Court: 'Court',
+  CourtImage: 'CourtImage',
+  CourtSlot: 'CourtSlot',
   Session: 'Session',
   Account: 'Account',
   Verification: 'Verification',
@@ -419,7 +421,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "providerInterest" | "court" | "session" | "account" | "verification" | "jwks"
+    modelProps: "user" | "providerInterest" | "court" | "courtImage" | "courtSlot" | "session" | "account" | "verification" | "jwks"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -642,6 +644,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.CourtCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.CourtCountAggregateOutputType> | number
+        }
+      }
+    }
+    CourtImage: {
+      payload: Prisma.$CourtImagePayload<ExtArgs>
+      fields: Prisma.CourtImageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CourtImageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtImagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CourtImageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtImagePayload>
+        }
+        findFirst: {
+          args: Prisma.CourtImageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtImagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CourtImageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtImagePayload>
+        }
+        findMany: {
+          args: Prisma.CourtImageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtImagePayload>[]
+        }
+        create: {
+          args: Prisma.CourtImageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtImagePayload>
+        }
+        createMany: {
+          args: Prisma.CourtImageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CourtImageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtImagePayload>[]
+        }
+        delete: {
+          args: Prisma.CourtImageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtImagePayload>
+        }
+        update: {
+          args: Prisma.CourtImageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtImagePayload>
+        }
+        deleteMany: {
+          args: Prisma.CourtImageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CourtImageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CourtImageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtImagePayload>[]
+        }
+        upsert: {
+          args: Prisma.CourtImageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtImagePayload>
+        }
+        aggregate: {
+          args: Prisma.CourtImageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCourtImage>
+        }
+        groupBy: {
+          args: Prisma.CourtImageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CourtImageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CourtImageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CourtImageCountAggregateOutputType> | number
+        }
+      }
+    }
+    CourtSlot: {
+      payload: Prisma.$CourtSlotPayload<ExtArgs>
+      fields: Prisma.CourtSlotFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CourtSlotFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtSlotPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CourtSlotFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtSlotPayload>
+        }
+        findFirst: {
+          args: Prisma.CourtSlotFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtSlotPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CourtSlotFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtSlotPayload>
+        }
+        findMany: {
+          args: Prisma.CourtSlotFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtSlotPayload>[]
+        }
+        create: {
+          args: Prisma.CourtSlotCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtSlotPayload>
+        }
+        createMany: {
+          args: Prisma.CourtSlotCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CourtSlotCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtSlotPayload>[]
+        }
+        delete: {
+          args: Prisma.CourtSlotDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtSlotPayload>
+        }
+        update: {
+          args: Prisma.CourtSlotUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtSlotPayload>
+        }
+        deleteMany: {
+          args: Prisma.CourtSlotDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CourtSlotUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CourtSlotUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtSlotPayload>[]
+        }
+        upsert: {
+          args: Prisma.CourtSlotUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourtSlotPayload>
+        }
+        aggregate: {
+          args: Prisma.CourtSlotAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCourtSlot>
+        }
+        groupBy: {
+          args: Prisma.CourtSlotGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CourtSlotGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CourtSlotCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CourtSlotCountAggregateOutputType> | number
         }
       }
     }
@@ -1032,6 +1182,33 @@ export const CourtScalarFieldEnum = {
 export type CourtScalarFieldEnum = (typeof CourtScalarFieldEnum)[keyof typeof CourtScalarFieldEnum]
 
 
+export const CourtImageScalarFieldEnum = {
+  id: 'id',
+  courtId: 'courtId',
+  url: 'url',
+  fileId: 'fileId',
+  alt: 'alt',
+  position: 'position',
+  createdAt: 'createdAt'
+} as const
+
+export type CourtImageScalarFieldEnum = (typeof CourtImageScalarFieldEnum)[keyof typeof CourtImageScalarFieldEnum]
+
+
+export const CourtSlotScalarFieldEnum = {
+  id: 'id',
+  courtId: 'courtId',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  priceMinor: 'priceMinor',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CourtSlotScalarFieldEnum = (typeof CourtSlotScalarFieldEnum)[keyof typeof CourtSlotScalarFieldEnum]
+
+
 export const SessionScalarFieldEnum = {
   id: 'id',
   token: 'token',
@@ -1362,6 +1539,8 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   providerInterest?: Prisma.ProviderInterestOmit
   court?: Prisma.CourtOmit
+  courtImage?: Prisma.CourtImageOmit
+  courtSlot?: Prisma.CourtSlotOmit
   session?: Prisma.SessionOmit
   account?: Prisma.AccountOmit
   verification?: Prisma.VerificationOmit

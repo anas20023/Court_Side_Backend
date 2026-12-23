@@ -54,6 +54,8 @@ export const ModelName = {
   User: 'User',
   ProviderInterest: 'ProviderInterest',
   Court: 'Court',
+  CourtImage: 'CourtImage',
+  CourtSlot: 'CourtSlot',
   Session: 'Session',
   Account: 'Account',
   Verification: 'Verification',
@@ -126,6 +128,33 @@ export const CourtScalarFieldEnum = {
 } as const
 
 export type CourtScalarFieldEnum = (typeof CourtScalarFieldEnum)[keyof typeof CourtScalarFieldEnum]
+
+
+export const CourtImageScalarFieldEnum = {
+  id: 'id',
+  courtId: 'courtId',
+  url: 'url',
+  fileId: 'fileId',
+  alt: 'alt',
+  position: 'position',
+  createdAt: 'createdAt'
+} as const
+
+export type CourtImageScalarFieldEnum = (typeof CourtImageScalarFieldEnum)[keyof typeof CourtImageScalarFieldEnum]
+
+
+export const CourtSlotScalarFieldEnum = {
+  id: 'id',
+  courtId: 'courtId',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  priceMinor: 'priceMinor',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CourtSlotScalarFieldEnum = (typeof CourtSlotScalarFieldEnum)[keyof typeof CourtSlotScalarFieldEnum]
 
 
 export const SessionScalarFieldEnum = {

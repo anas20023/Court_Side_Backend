@@ -273,6 +273,8 @@ export type CourtWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Court"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Court"> | Date | string
   provider?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  images?: Prisma.CourtImageListRelationFilter
+  slots?: Prisma.CourtSlotListRelationFilter
 }
 
 export type CourtOrderByWithRelationInput = {
@@ -289,6 +291,8 @@ export type CourtOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   provider?: Prisma.UserOrderByWithRelationInput
+  images?: Prisma.CourtImageOrderByRelationAggregateInput
+  slots?: Prisma.CourtSlotOrderByRelationAggregateInput
 }
 
 export type CourtWhereUniqueInput = Prisma.AtLeast<{
@@ -308,6 +312,8 @@ export type CourtWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Court"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Court"> | Date | string
   provider?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  images?: Prisma.CourtImageListRelationFilter
+  slots?: Prisma.CourtSlotListRelationFilter
 }, "id">
 
 export type CourtOrderByWithAggregationInput = {
@@ -361,6 +367,8 @@ export type CourtCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   provider: Prisma.UserCreateNestedOneWithoutCourtsInput
+  images?: Prisma.CourtImageCreateNestedManyWithoutCourtInput
+  slots?: Prisma.CourtSlotCreateNestedManyWithoutCourtInput
 }
 
 export type CourtUncheckedCreateInput = {
@@ -376,6 +384,8 @@ export type CourtUncheckedCreateInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  images?: Prisma.CourtImageUncheckedCreateNestedManyWithoutCourtInput
+  slots?: Prisma.CourtSlotUncheckedCreateNestedManyWithoutCourtInput
 }
 
 export type CourtUpdateInput = {
@@ -391,6 +401,8 @@ export type CourtUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.UserUpdateOneRequiredWithoutCourtsNestedInput
+  images?: Prisma.CourtImageUpdateManyWithoutCourtNestedInput
+  slots?: Prisma.CourtSlotUpdateManyWithoutCourtNestedInput
 }
 
 export type CourtUncheckedUpdateInput = {
@@ -406,6 +418,8 @@ export type CourtUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  images?: Prisma.CourtImageUncheckedUpdateManyWithoutCourtNestedInput
+  slots?: Prisma.CourtSlotUncheckedUpdateManyWithoutCourtNestedInput
 }
 
 export type CourtCreateManyInput = {
@@ -515,6 +529,11 @@ export type CourtSumOrderByAggregateInput = {
   priceMinor?: Prisma.SortOrder
 }
 
+export type CourtScalarRelationFilter = {
+  is?: Prisma.CourtWhereInput
+  isNot?: Prisma.CourtWhereInput
+}
+
 export type CourtCreateNestedManyWithoutProviderInput = {
   create?: Prisma.XOR<Prisma.CourtCreateWithoutProviderInput, Prisma.CourtUncheckedCreateWithoutProviderInput> | Prisma.CourtCreateWithoutProviderInput[] | Prisma.CourtUncheckedCreateWithoutProviderInput[]
   connectOrCreate?: Prisma.CourtCreateOrConnectWithoutProviderInput | Prisma.CourtCreateOrConnectWithoutProviderInput[]
@@ -565,6 +584,34 @@ export type IntFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type CourtCreateNestedOneWithoutImagesInput = {
+  create?: Prisma.XOR<Prisma.CourtCreateWithoutImagesInput, Prisma.CourtUncheckedCreateWithoutImagesInput>
+  connectOrCreate?: Prisma.CourtCreateOrConnectWithoutImagesInput
+  connect?: Prisma.CourtWhereUniqueInput
+}
+
+export type CourtUpdateOneRequiredWithoutImagesNestedInput = {
+  create?: Prisma.XOR<Prisma.CourtCreateWithoutImagesInput, Prisma.CourtUncheckedCreateWithoutImagesInput>
+  connectOrCreate?: Prisma.CourtCreateOrConnectWithoutImagesInput
+  upsert?: Prisma.CourtUpsertWithoutImagesInput
+  connect?: Prisma.CourtWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourtUpdateToOneWithWhereWithoutImagesInput, Prisma.CourtUpdateWithoutImagesInput>, Prisma.CourtUncheckedUpdateWithoutImagesInput>
+}
+
+export type CourtCreateNestedOneWithoutSlotsInput = {
+  create?: Prisma.XOR<Prisma.CourtCreateWithoutSlotsInput, Prisma.CourtUncheckedCreateWithoutSlotsInput>
+  connectOrCreate?: Prisma.CourtCreateOrConnectWithoutSlotsInput
+  connect?: Prisma.CourtWhereUniqueInput
+}
+
+export type CourtUpdateOneRequiredWithoutSlotsNestedInput = {
+  create?: Prisma.XOR<Prisma.CourtCreateWithoutSlotsInput, Prisma.CourtUncheckedCreateWithoutSlotsInput>
+  connectOrCreate?: Prisma.CourtCreateOrConnectWithoutSlotsInput
+  upsert?: Prisma.CourtUpsertWithoutSlotsInput
+  connect?: Prisma.CourtWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourtUpdateToOneWithWhereWithoutSlotsInput, Prisma.CourtUpdateWithoutSlotsInput>, Prisma.CourtUncheckedUpdateWithoutSlotsInput>
+}
+
 export type CourtCreateWithoutProviderInput = {
   id?: string
   name: string
@@ -577,6 +624,8 @@ export type CourtCreateWithoutProviderInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  images?: Prisma.CourtImageCreateNestedManyWithoutCourtInput
+  slots?: Prisma.CourtSlotCreateNestedManyWithoutCourtInput
 }
 
 export type CourtUncheckedCreateWithoutProviderInput = {
@@ -591,6 +640,8 @@ export type CourtUncheckedCreateWithoutProviderInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  images?: Prisma.CourtImageUncheckedCreateNestedManyWithoutCourtInput
+  slots?: Prisma.CourtSlotUncheckedCreateNestedManyWithoutCourtInput
 }
 
 export type CourtCreateOrConnectWithoutProviderInput = {
@@ -637,6 +688,166 @@ export type CourtScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Court"> | Date | string
 }
 
+export type CourtCreateWithoutImagesInput = {
+  id?: string
+  name: string
+  area: string
+  address: string
+  description?: string
+  surface?: string
+  priceMinor: number
+  currency?: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider: Prisma.UserCreateNestedOneWithoutCourtsInput
+  slots?: Prisma.CourtSlotCreateNestedManyWithoutCourtInput
+}
+
+export type CourtUncheckedCreateWithoutImagesInput = {
+  id?: string
+  providerId: string
+  name: string
+  area: string
+  address: string
+  description?: string
+  surface?: string
+  priceMinor: number
+  currency?: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  slots?: Prisma.CourtSlotUncheckedCreateNestedManyWithoutCourtInput
+}
+
+export type CourtCreateOrConnectWithoutImagesInput = {
+  where: Prisma.CourtWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourtCreateWithoutImagesInput, Prisma.CourtUncheckedCreateWithoutImagesInput>
+}
+
+export type CourtUpsertWithoutImagesInput = {
+  update: Prisma.XOR<Prisma.CourtUpdateWithoutImagesInput, Prisma.CourtUncheckedUpdateWithoutImagesInput>
+  create: Prisma.XOR<Prisma.CourtCreateWithoutImagesInput, Prisma.CourtUncheckedCreateWithoutImagesInput>
+  where?: Prisma.CourtWhereInput
+}
+
+export type CourtUpdateToOneWithWhereWithoutImagesInput = {
+  where?: Prisma.CourtWhereInput
+  data: Prisma.XOR<Prisma.CourtUpdateWithoutImagesInput, Prisma.CourtUncheckedUpdateWithoutImagesInput>
+}
+
+export type CourtUpdateWithoutImagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  surface?: Prisma.StringFieldUpdateOperationsInput | string
+  priceMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.UserUpdateOneRequiredWithoutCourtsNestedInput
+  slots?: Prisma.CourtSlotUpdateManyWithoutCourtNestedInput
+}
+
+export type CourtUncheckedUpdateWithoutImagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  providerId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  surface?: Prisma.StringFieldUpdateOperationsInput | string
+  priceMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  slots?: Prisma.CourtSlotUncheckedUpdateManyWithoutCourtNestedInput
+}
+
+export type CourtCreateWithoutSlotsInput = {
+  id?: string
+  name: string
+  area: string
+  address: string
+  description?: string
+  surface?: string
+  priceMinor: number
+  currency?: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider: Prisma.UserCreateNestedOneWithoutCourtsInput
+  images?: Prisma.CourtImageCreateNestedManyWithoutCourtInput
+}
+
+export type CourtUncheckedCreateWithoutSlotsInput = {
+  id?: string
+  providerId: string
+  name: string
+  area: string
+  address: string
+  description?: string
+  surface?: string
+  priceMinor: number
+  currency?: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  images?: Prisma.CourtImageUncheckedCreateNestedManyWithoutCourtInput
+}
+
+export type CourtCreateOrConnectWithoutSlotsInput = {
+  where: Prisma.CourtWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourtCreateWithoutSlotsInput, Prisma.CourtUncheckedCreateWithoutSlotsInput>
+}
+
+export type CourtUpsertWithoutSlotsInput = {
+  update: Prisma.XOR<Prisma.CourtUpdateWithoutSlotsInput, Prisma.CourtUncheckedUpdateWithoutSlotsInput>
+  create: Prisma.XOR<Prisma.CourtCreateWithoutSlotsInput, Prisma.CourtUncheckedCreateWithoutSlotsInput>
+  where?: Prisma.CourtWhereInput
+}
+
+export type CourtUpdateToOneWithWhereWithoutSlotsInput = {
+  where?: Prisma.CourtWhereInput
+  data: Prisma.XOR<Prisma.CourtUpdateWithoutSlotsInput, Prisma.CourtUncheckedUpdateWithoutSlotsInput>
+}
+
+export type CourtUpdateWithoutSlotsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  surface?: Prisma.StringFieldUpdateOperationsInput | string
+  priceMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.UserUpdateOneRequiredWithoutCourtsNestedInput
+  images?: Prisma.CourtImageUpdateManyWithoutCourtNestedInput
+}
+
+export type CourtUncheckedUpdateWithoutSlotsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  providerId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  surface?: Prisma.StringFieldUpdateOperationsInput | string
+  priceMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  images?: Prisma.CourtImageUncheckedUpdateManyWithoutCourtNestedInput
+}
+
 export type CourtCreateManyProviderInput = {
   id?: string
   name: string
@@ -663,6 +874,8 @@ export type CourtUpdateWithoutProviderInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  images?: Prisma.CourtImageUpdateManyWithoutCourtNestedInput
+  slots?: Prisma.CourtSlotUpdateManyWithoutCourtNestedInput
 }
 
 export type CourtUncheckedUpdateWithoutProviderInput = {
@@ -677,6 +890,8 @@ export type CourtUncheckedUpdateWithoutProviderInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  images?: Prisma.CourtImageUncheckedUpdateManyWithoutCourtNestedInput
+  slots?: Prisma.CourtSlotUncheckedUpdateManyWithoutCourtNestedInput
 }
 
 export type CourtUncheckedUpdateManyWithoutProviderInput = {
@@ -694,6 +909,44 @@ export type CourtUncheckedUpdateManyWithoutProviderInput = {
 }
 
 
+/**
+ * Count Type CourtCountOutputType
+ */
+
+export type CourtCountOutputType = {
+  images: number
+  slots: number
+}
+
+export type CourtCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  images?: boolean | CourtCountOutputTypeCountImagesArgs
+  slots?: boolean | CourtCountOutputTypeCountSlotsArgs
+}
+
+/**
+ * CourtCountOutputType without action
+ */
+export type CourtCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CourtCountOutputType
+   */
+  select?: Prisma.CourtCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * CourtCountOutputType without action
+ */
+export type CourtCountOutputTypeCountImagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CourtImageWhereInput
+}
+
+/**
+ * CourtCountOutputType without action
+ */
+export type CourtCountOutputTypeCountSlotsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CourtSlotWhereInput
+}
+
 
 export type CourtSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -709,6 +962,9 @@ export type CourtSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   createdAt?: boolean
   updatedAt?: boolean
   provider?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  images?: boolean | Prisma.Court$imagesArgs<ExtArgs>
+  slots?: boolean | Prisma.Court$slotsArgs<ExtArgs>
+  _count?: boolean | Prisma.CourtCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["court"]>
 
 export type CourtSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -761,6 +1017,9 @@ export type CourtSelectScalar = {
 export type CourtOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "providerId" | "name" | "area" | "address" | "description" | "surface" | "priceMinor" | "currency" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["court"]>
 export type CourtInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   provider?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  images?: boolean | Prisma.Court$imagesArgs<ExtArgs>
+  slots?: boolean | Prisma.Court$slotsArgs<ExtArgs>
+  _count?: boolean | Prisma.CourtCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CourtIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   provider?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -773,6 +1032,8 @@ export type $CourtPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   name: "Court"
   objects: {
     provider: Prisma.$UserPayload<ExtArgs>
+    images: Prisma.$CourtImagePayload<ExtArgs>[]
+    slots: Prisma.$CourtSlotPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1182,6 +1443,8 @@ readonly fields: CourtFieldRefs;
 export interface Prisma__CourtClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   provider<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  images<T extends Prisma.Court$imagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Court$imagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourtImagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  slots<T extends Prisma.Court$slotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Court$slotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourtSlotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1621,6 +1884,54 @@ export type CourtDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Limit how many Courts to delete.
    */
   limit?: number
+}
+
+/**
+ * Court.images
+ */
+export type Court$imagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CourtImage
+   */
+  select?: Prisma.CourtImageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CourtImage
+   */
+  omit?: Prisma.CourtImageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CourtImageInclude<ExtArgs> | null
+  where?: Prisma.CourtImageWhereInput
+  orderBy?: Prisma.CourtImageOrderByWithRelationInput | Prisma.CourtImageOrderByWithRelationInput[]
+  cursor?: Prisma.CourtImageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CourtImageScalarFieldEnum | Prisma.CourtImageScalarFieldEnum[]
+}
+
+/**
+ * Court.slots
+ */
+export type Court$slotsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CourtSlot
+   */
+  select?: Prisma.CourtSlotSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CourtSlot
+   */
+  omit?: Prisma.CourtSlotOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CourtSlotInclude<ExtArgs> | null
+  where?: Prisma.CourtSlotWhereInput
+  orderBy?: Prisma.CourtSlotOrderByWithRelationInput | Prisma.CourtSlotOrderByWithRelationInput[]
+  cursor?: Prisma.CourtSlotWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CourtSlotScalarFieldEnum | Prisma.CourtSlotScalarFieldEnum[]
 }
 
 /**
