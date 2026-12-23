@@ -30,3 +30,16 @@ export const remove: RequestHandler = async (req, res) => {
   await service.deleteCourt(String(req.params.id), req.user!.id, req.user!.role === 'admin');
   res.status(204).send();
 };
+export const browse: RequestHandler = async (req, res) => {
+  const { q, area, max, sort, page } = req.query;
+  const limit = Number(max);
+  res.json(
+    await service.browseCourts(
+      String(q ?? '').trim(),
+      String(area ?? 'all'),
+      Number.isSafeInteger(limit) && limit > 0 && limit <= 21474836 ? limit * 100 : undefined,
+      String(sort),
+      Math.max(1, Math.floor(Number(page) || 1)),
+    ),
+  );
+};

@@ -1,45 +1,119 @@
 import type { CourtCreate, CourtUpdate } from './court.schema.js';
 import { prisma } from '../../lib/prisma.js';
 import { AppError } from '../../lib/app-error.js';
+import type { Prisma } from '../../generated/prisma/client.js';
+
+function availableSlots(max?: number): Prisma.CourtSlotWhereInput {
+  return {
+    isActive: true,
+    startsAt: { gt: new Date() },
+    bookings: { none: { status: { notIn: ['CANCELLED', 'EXPIRED'] } } },
+    ...(max !== undefined && { priceMinor: { lte: max } }),
+  };
+}
+function publicDetails(where = availableSlots()) {
+  return {
+    provider: { select: { id: true, name: true } },
+    images: { orderBy: { position: 'asc' } },
+    slots: { where, orderBy: { startsAt: 'asc' } },
+  } as const;
+}
+function courtFilter(q?: string, area?: string): Prisma.CourtWhereInput {
+  return {
+    isActive: true,
+    ...(area && area !== 'all' ? { area } : {}),
+    ...(q
+      ? {
+          OR: [
+            { name: { contains: q, mode: 'insensitive' } },
+            { area: { contains: q, mode: 'insensitive' } },
+            { address: { contains: q, mode: 'insensitive' } },
+          ],
+        }
+      : {}),
+  };
+}
 export const listCourts = (q?: string, area?: string, page = 1, pageSize = 10) =>
   prisma.court.findMany({
-    where: {
-      isActive: true,
-      ...(area && area !== 'all' ? { area } : {}),
-      ...(q
-        ? {
-            OR: [
-              { name: { contains: q, mode: 'insensitive' } },
-              { area: { contains: q, mode: 'insensitive' } },
-              { address: { contains: q, mode: 'insensitive' } },
-            ],
-          }
-        : {}),
-    },
+    where: courtFilter(q, area),
     orderBy: { createdAt: 'desc' },
     skip: (page - 1) * pageSize,
     take: pageSize,
-    include: {
-      provider: { select: { id: true, name: true } },
-      images: { orderBy: { position: 'asc' } },
-      slots: {
-        where: { isActive: true, startsAt: { gte: new Date() } },
-        orderBy: { startsAt: 'asc' },
-        take: 20,
-      },
-    },
+    include: publicDetails(),
   });
+
+export async function browseCourts(
+  q: string,
+  area: string,
+  max: number | undefined,
+  sort: string,
+  page: number,
+) {
+  const pageSize = 6;
+  const slots = availableSlots(max);
+  const where = courtFilter(q, area);
+  if (max !== undefined) where.slots = { some: slots };
+  const [areas, total] = await Promise.all([
+    prisma.court.findMany({
+      where: { isActive: true },
+      select: { area: true },
+      distinct: ['area'],
+      orderBy: { area: 'asc' },
+    }),
+    prisma.court.count({ where }),
+  ]);
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const current = Math.min(page, totalPages);
+  const skip = (current - 1) * pageSize;
+  const include = publicDetails(slots);
+  const meta = { areas: areas.map((item) => item.area), total, totalPages, page: current };
+  if (sort === 'price-low' || sort === 'price-high') {
+    // Rank by the cheapest bookable slot. Courts without availability come last.
+    const ranked = await prisma.courtSlot.groupBy({
+      by: ['courtId'],
+      where: { ...slots, court: where },
+      _min: { priceMinor: true },
+      orderBy: [
+        { _min: { priceMinor: sort === 'price-low' ? 'asc' : 'desc' } },
+        { courtId: 'asc' },
+      ],
+      skip,
+      take: pageSize,
+    });
+    const ids = ranked.map((item) => item.courtId);
+    const items = await prisma.court.findMany({ where: { ...where, id: { in: ids } }, include });
+    items.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+    if (max === undefined && ranked.length < pageSize) {
+      const availableCount = ranked.length
+        ? skip + ranked.length
+        : await prisma.court.count({ where: { ...where, slots: { some: slots } } });
+      items.push(
+        ...(await prisma.court.findMany({
+          where: { ...where, slots: { none: slots } },
+          include,
+          orderBy: { id: 'asc' },
+          skip: Math.max(0, skip - availableCount),
+          take: pageSize - ranked.length,
+        })),
+      );
+    }
+    return { ...meta, items };
+  }
+  return {
+    ...meta,
+    items: await prisma.court.findMany({
+      where,
+      include,
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+      skip,
+      take: pageSize,
+    }),
+  };
+}
 export const getCourt = async (id: string) => {
   const court = await prisma.court.findUnique({
-    where: { id },
-    include: {
-      provider: { select: { id: true, name: true } },
-      images: { orderBy: { position: 'asc' } },
-      slots: {
-        where: { isActive: true, startsAt: { gte: new Date() } },
-        orderBy: { startsAt: 'asc' },
-      },
-    },
+    where: { id, isActive: true },
+    include: publicDetails(),
   });
   if (!court) throw new AppError(404, 'Court not found');
   return court;

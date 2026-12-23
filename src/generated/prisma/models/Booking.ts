@@ -27,6 +27,7 @@ export type AggregateBooking = {
 export type BookingMinAggregateOutputType = {
   id: string | null
   userId: string | null
+  slotId: string | null
   courtSlotId: string | null
   idempotencyKey: string | null
   status: $Enums.BookingStatus | null
@@ -38,6 +39,7 @@ export type BookingMinAggregateOutputType = {
 export type BookingMaxAggregateOutputType = {
   id: string | null
   userId: string | null
+  slotId: string | null
   courtSlotId: string | null
   idempotencyKey: string | null
   status: $Enums.BookingStatus | null
@@ -49,6 +51,7 @@ export type BookingMaxAggregateOutputType = {
 export type BookingCountAggregateOutputType = {
   id: number
   userId: number
+  slotId: number
   courtSlotId: number
   idempotencyKey: number
   status: number
@@ -62,6 +65,7 @@ export type BookingCountAggregateOutputType = {
 export type BookingMinAggregateInputType = {
   id?: true
   userId?: true
+  slotId?: true
   courtSlotId?: true
   idempotencyKey?: true
   status?: true
@@ -73,6 +77,7 @@ export type BookingMinAggregateInputType = {
 export type BookingMaxAggregateInputType = {
   id?: true
   userId?: true
+  slotId?: true
   courtSlotId?: true
   idempotencyKey?: true
   status?: true
@@ -84,6 +89,7 @@ export type BookingMaxAggregateInputType = {
 export type BookingCountAggregateInputType = {
   id?: true
   userId?: true
+  slotId?: true
   courtSlotId?: true
   idempotencyKey?: true
   status?: true
@@ -168,6 +174,7 @@ export type BookingGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 export type BookingGroupByOutputType = {
   id: string
   userId: string
+  slotId: string | null
   courtSlotId: string | null
   idempotencyKey: string
   status: $Enums.BookingStatus
@@ -200,6 +207,7 @@ export type BookingWhereInput = {
   NOT?: Prisma.BookingWhereInput | Prisma.BookingWhereInput[]
   id?: Prisma.StringFilter<"Booking"> | string
   userId?: Prisma.StringFilter<"Booking"> | string
+  slotId?: Prisma.StringNullableFilter<"Booking"> | string | null
   courtSlotId?: Prisma.StringNullableFilter<"Booking"> | string | null
   idempotencyKey?: Prisma.StringFilter<"Booking"> | string
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
@@ -214,6 +222,7 @@ export type BookingWhereInput = {
 export type BookingOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  slotId?: Prisma.SortOrderInput | Prisma.SortOrder
   courtSlotId?: Prisma.SortOrderInput | Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -232,6 +241,7 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.BookingWhereInput[]
   NOT?: Prisma.BookingWhereInput | Prisma.BookingWhereInput[]
   userId?: Prisma.StringFilter<"Booking"> | string
+  slotId?: Prisma.StringNullableFilter<"Booking"> | string | null
   courtSlotId?: Prisma.StringNullableFilter<"Booking"> | string | null
   idempotencyKey?: Prisma.StringFilter<"Booking"> | string
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
@@ -246,6 +256,7 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
 export type BookingOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  slotId?: Prisma.SortOrderInput | Prisma.SortOrder
   courtSlotId?: Prisma.SortOrderInput | Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -263,6 +274,7 @@ export type BookingScalarWhereWithAggregatesInput = {
   NOT?: Prisma.BookingScalarWhereWithAggregatesInput | Prisma.BookingScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Booking"> | string
   userId?: Prisma.StringWithAggregatesFilter<"Booking"> | string
+  slotId?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
   courtSlotId?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
   idempotencyKey?: Prisma.StringWithAggregatesFilter<"Booking"> | string
   status?: Prisma.EnumBookingStatusWithAggregatesFilter<"Booking"> | $Enums.BookingStatus
@@ -273,6 +285,7 @@ export type BookingScalarWhereWithAggregatesInput = {
 
 export type BookingCreateInput = {
   id?: string
+  slotId?: string | null
   idempotencyKey: string
   status?: $Enums.BookingStatus
   holdExpiresAt: Date | string
@@ -286,6 +299,7 @@ export type BookingCreateInput = {
 export type BookingUncheckedCreateInput = {
   id?: string
   userId: string
+  slotId?: string | null
   courtSlotId?: string | null
   idempotencyKey: string
   status?: $Enums.BookingStatus
@@ -297,6 +311,7 @@ export type BookingUncheckedCreateInput = {
 
 export type BookingUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  slotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   holdExpiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -310,6 +325,7 @@ export type BookingUpdateInput = {
 export type BookingUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  slotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   courtSlotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
@@ -322,6 +338,7 @@ export type BookingUncheckedUpdateInput = {
 export type BookingCreateManyInput = {
   id?: string
   userId: string
+  slotId?: string | null
   courtSlotId?: string | null
   idempotencyKey: string
   status?: $Enums.BookingStatus
@@ -332,6 +349,7 @@ export type BookingCreateManyInput = {
 
 export type BookingUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  slotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   holdExpiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -342,6 +360,7 @@ export type BookingUpdateManyMutationInput = {
 export type BookingUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  slotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   courtSlotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
@@ -368,6 +387,7 @@ export type BookingUserIdIdempotencyKeyCompoundUniqueInput = {
 export type BookingCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  slotId?: Prisma.SortOrder
   courtSlotId?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -379,6 +399,7 @@ export type BookingCountOrderByAggregateInput = {
 export type BookingMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  slotId?: Prisma.SortOrder
   courtSlotId?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -390,6 +411,7 @@ export type BookingMaxOrderByAggregateInput = {
 export type BookingMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  slotId?: Prisma.SortOrder
   courtSlotId?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -507,6 +529,7 @@ export type BookingUpdateOneRequiredWithoutPaymentNestedInput = {
 
 export type BookingCreateWithoutUserInput = {
   id?: string
+  slotId?: string | null
   idempotencyKey: string
   status?: $Enums.BookingStatus
   holdExpiresAt: Date | string
@@ -518,6 +541,7 @@ export type BookingCreateWithoutUserInput = {
 
 export type BookingUncheckedCreateWithoutUserInput = {
   id?: string
+  slotId?: string | null
   courtSlotId?: string | null
   idempotencyKey: string
   status?: $Enums.BookingStatus
@@ -559,6 +583,7 @@ export type BookingScalarWhereInput = {
   NOT?: Prisma.BookingScalarWhereInput | Prisma.BookingScalarWhereInput[]
   id?: Prisma.StringFilter<"Booking"> | string
   userId?: Prisma.StringFilter<"Booking"> | string
+  slotId?: Prisma.StringNullableFilter<"Booking"> | string | null
   courtSlotId?: Prisma.StringNullableFilter<"Booking"> | string | null
   idempotencyKey?: Prisma.StringFilter<"Booking"> | string
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
@@ -569,6 +594,7 @@ export type BookingScalarWhereInput = {
 
 export type BookingCreateWithoutCourtSlotInput = {
   id?: string
+  slotId?: string | null
   idempotencyKey: string
   status?: $Enums.BookingStatus
   holdExpiresAt: Date | string
@@ -581,6 +607,7 @@ export type BookingCreateWithoutCourtSlotInput = {
 export type BookingUncheckedCreateWithoutCourtSlotInput = {
   id?: string
   userId: string
+  slotId?: string | null
   idempotencyKey: string
   status?: $Enums.BookingStatus
   holdExpiresAt: Date | string
@@ -617,6 +644,7 @@ export type BookingUpdateManyWithWhereWithoutCourtSlotInput = {
 
 export type BookingCreateWithoutPaymentInput = {
   id?: string
+  slotId?: string | null
   idempotencyKey: string
   status?: $Enums.BookingStatus
   holdExpiresAt: Date | string
@@ -629,6 +657,7 @@ export type BookingCreateWithoutPaymentInput = {
 export type BookingUncheckedCreateWithoutPaymentInput = {
   id?: string
   userId: string
+  slotId?: string | null
   courtSlotId?: string | null
   idempotencyKey: string
   status?: $Enums.BookingStatus
@@ -655,6 +684,7 @@ export type BookingUpdateToOneWithWhereWithoutPaymentInput = {
 
 export type BookingUpdateWithoutPaymentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  slotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   holdExpiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -667,6 +697,7 @@ export type BookingUpdateWithoutPaymentInput = {
 export type BookingUncheckedUpdateWithoutPaymentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  slotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   courtSlotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
@@ -677,6 +708,7 @@ export type BookingUncheckedUpdateWithoutPaymentInput = {
 
 export type BookingCreateManyUserInput = {
   id?: string
+  slotId?: string | null
   courtSlotId?: string | null
   idempotencyKey: string
   status?: $Enums.BookingStatus
@@ -687,6 +719,7 @@ export type BookingCreateManyUserInput = {
 
 export type BookingUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  slotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   holdExpiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -698,6 +731,7 @@ export type BookingUpdateWithoutUserInput = {
 
 export type BookingUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  slotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   courtSlotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
@@ -709,6 +743,7 @@ export type BookingUncheckedUpdateWithoutUserInput = {
 
 export type BookingUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  slotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   courtSlotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
@@ -720,6 +755,7 @@ export type BookingUncheckedUpdateManyWithoutUserInput = {
 export type BookingCreateManyCourtSlotInput = {
   id?: string
   userId: string
+  slotId?: string | null
   idempotencyKey: string
   status?: $Enums.BookingStatus
   holdExpiresAt: Date | string
@@ -729,6 +765,7 @@ export type BookingCreateManyCourtSlotInput = {
 
 export type BookingUpdateWithoutCourtSlotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  slotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   holdExpiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -741,6 +778,7 @@ export type BookingUpdateWithoutCourtSlotInput = {
 export type BookingUncheckedUpdateWithoutCourtSlotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  slotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   holdExpiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -752,6 +790,7 @@ export type BookingUncheckedUpdateWithoutCourtSlotInput = {
 export type BookingUncheckedUpdateManyWithoutCourtSlotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  slotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   holdExpiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -764,6 +803,7 @@ export type BookingUncheckedUpdateManyWithoutCourtSlotInput = {
 export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  slotId?: boolean
   courtSlotId?: boolean
   idempotencyKey?: boolean
   status?: boolean
@@ -778,6 +818,7 @@ export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 export type BookingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  slotId?: boolean
   courtSlotId?: boolean
   idempotencyKey?: boolean
   status?: boolean
@@ -791,6 +832,7 @@ export type BookingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type BookingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  slotId?: boolean
   courtSlotId?: boolean
   idempotencyKey?: boolean
   status?: boolean
@@ -804,6 +846,7 @@ export type BookingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type BookingSelectScalar = {
   id?: boolean
   userId?: boolean
+  slotId?: boolean
   courtSlotId?: boolean
   idempotencyKey?: boolean
   status?: boolean
@@ -812,7 +855,7 @@ export type BookingSelectScalar = {
   updatedAt?: boolean
 }
 
-export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "courtSlotId" | "idempotencyKey" | "status" | "holdExpiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
+export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "slotId" | "courtSlotId" | "idempotencyKey" | "status" | "holdExpiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
 export type BookingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   courtSlot?: boolean | Prisma.Booking$courtSlotArgs<ExtArgs>
@@ -837,6 +880,7 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
+    slotId: string | null
     courtSlotId: string | null
     idempotencyKey: string
     status: $Enums.BookingStatus
@@ -1271,6 +1315,7 @@ export interface Prisma__BookingClient<T, Null = never, ExtArgs extends runtime.
 export interface BookingFieldRefs {
   readonly id: Prisma.FieldRef<"Booking", 'String'>
   readonly userId: Prisma.FieldRef<"Booking", 'String'>
+  readonly slotId: Prisma.FieldRef<"Booking", 'String'>
   readonly courtSlotId: Prisma.FieldRef<"Booking", 'String'>
   readonly idempotencyKey: Prisma.FieldRef<"Booking", 'String'>
   readonly status: Prisma.FieldRef<"Booking", 'BookingStatus'>

@@ -22,7 +22,14 @@ bookingRouter.post('/', requireRole('player', 'user'), async (req, res) => {
   const data = bookingCreateSchema.parse(req.body);
   res
     .status(201)
-    .json(await service.createBooking(req.user!.id, data.courtSlotId, data.idempotencyKey));
+    .json(
+      await service.createBooking(
+        req.user!.id,
+        data.courtSlotId,
+        data.idempotencyKey,
+        data.expected,
+      ),
+    );
 });
 bookingRouter.patch('/:id/status', async (req, res) => {
   const data = bookingStatusSchema.parse(req.body);

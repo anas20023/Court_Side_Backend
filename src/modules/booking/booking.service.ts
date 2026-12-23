@@ -45,35 +45,55 @@ export const createBooking = async (
   userId: string,
   courtSlotId: string,
   idempotencyKey: string,
+  expected?: { priceMinor: number; startsAt: string; endsAt: string; currency: string },
 ) => {
-  const slot = await prisma.courtSlot.findUnique({
-    where: { id: courtSlotId },
-    include: { court: { select: { currency: true, isActive: true } } },
-  });
-  if (!slot || !slot.isActive || !slot.court.isActive)
-    throw new AppError(404, 'That court slot is no longer available.');
-  if (!slot.isActive || slot.startsAt <= new Date())
-    throw new AppError(422, 'Choose a future available slot.');
-  const existing = await prisma.booking.findUnique({
-    where: { userId_idempotencyKey: { userId, idempotencyKey } },
-  });
-  if (existing)
-    return prisma.booking.findUniqueOrThrow({
-      where: { id: existing.id },
+  const retry = async () => {
+    const existing = await prisma.booking.findUnique({
+      where: { userId_idempotencyKey: { userId, idempotencyKey } },
       include: bookingInclude,
     });
+    if (existing && existing.courtSlotId !== courtSlotId)
+      throw new AppError(409, 'Booking key already used for another slot.');
+    return existing;
+  };
+  const previous = await retry();
+  if (previous) return previous;
   try {
-    return await prisma.booking.create({
-      data: {
-        userId,
-        courtSlotId,
-        idempotencyKey,
-        holdExpiresAt: new Date(Date.now() + 15 * 60 * 1000),
-        payment: { create: { amountMinor: slot.priceMinor, currency: slot.court.currency } },
-      },
-      include: bookingInclude,
+    return await prisma.$transaction(async (tx) => {
+      // Lock the schedule against provider edits while checking the quoted time and price.
+      await tx.$queryRaw`SELECT c.id FROM "Court" c JOIN "CourtSlot" s ON s."courtId"=c.id WHERE s.id=${courtSlotId} FOR UPDATE OF c`;
+      const slot = await tx.courtSlot.findUnique({
+        where: { id: courtSlotId },
+        include: { court: { select: { currency: true, isActive: true } } },
+      });
+      if (!slot?.isActive || !slot.court.isActive || slot.startsAt <= new Date())
+        throw new AppError(409, 'This slot is no longer available. Choose another time.');
+      if (
+        expected &&
+        (slot.priceMinor !== expected.priceMinor ||
+          slot.startsAt.toISOString() !== expected.startsAt ||
+          slot.endsAt.toISOString() !== expected.endsAt ||
+          slot.court.currency !== expected.currency)
+      )
+        throw new AppError(
+          409,
+          'The time or price changed. Check the latest schedule before booking.',
+        );
+      return tx.booking.create({
+        data: {
+          userId,
+          courtSlotId,
+          idempotencyKey,
+          holdExpiresAt: new Date(Date.now() + 15 * 60 * 1000),
+          payment: { create: { amountMinor: slot.priceMinor, currency: slot.court.currency } },
+        },
+        include: bookingInclude,
+      });
     });
-  } catch {
+  } catch (error) {
+    if (!(error instanceof Error && 'code' in error && error.code === 'P2002')) throw error;
+    const previous = await retry();
+    if (previous) return previous;
     throw new AppError(409, 'That court slot was just booked. Please choose another slot.');
   }
 };

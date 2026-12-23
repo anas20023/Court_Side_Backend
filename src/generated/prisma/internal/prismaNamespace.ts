@@ -1362,6 +1362,7 @@ export type CourtSlotScalarFieldEnum = (typeof CourtSlotScalarFieldEnum)[keyof t
 export const BookingScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  slotId: 'slotId',
   courtSlotId: 'courtSlotId',
   idempotencyKey: 'idempotencyKey',
   status: 'status',
