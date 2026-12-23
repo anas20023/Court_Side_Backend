@@ -3,8 +3,7 @@ import { AppError } from './app-error.js';
 
 const BASE_URL = 'https://sandbox.sslcommerz.com';
 
-const CALLBACK_URL =
-    `${env.BACKEND_URL.replace(/\/$/, '')}/api/v1/payments`;
+const CALLBACK_URL = new URL('/api/v1/payments', env.BACKEND_URL).href;
 
 interface SSLPaymentInput {
     transactionId: string;

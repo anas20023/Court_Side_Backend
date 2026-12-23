@@ -10,8 +10,9 @@ import { initiatePaymentSchema, paymentCallbackSchema, bookingIdSchema } from '.
 import * as service from './payment.service.js';
 
 export const paymentRouter = Router();
+export const paymentCallbacks = Router();
 
-paymentRouter.use((_req, res, next) => {
+paymentCallbacks.use((_req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();
 });
@@ -20,7 +21,7 @@ paymentRouter.use((_req, res, next) => {
 // SSLCOMMERZ PUBLIC CALLBACKS
 // ========================================
 
-paymentRouter.post('/ipn', async (req, res) => {
+paymentCallbacks.post('/ipn', async (req, res) => {
   const data = paymentCallbackSchema.parse(req.body);
 
   await service.reconcilePayment(data.tran_id, data.val_id);
@@ -28,7 +29,7 @@ paymentRouter.post('/ipn', async (req, res) => {
   res.status(200).send('OK');
 });
 
-paymentRouter.post(['/success', '/fail', '/cancel'], async (req, res) => {
+paymentCallbacks.post(['/success', '/fail', '/cancel'], async (req, res) => {
   const redirectUrl = new URL('/payment/result', env.CLIENT_URL);
 
   const parsed = paymentCallbackSchema.safeParse(req.body);
@@ -54,6 +55,7 @@ paymentRouter.post(['/success', '/fail', '/cancel'], async (req, res) => {
 // AUTHENTICATED ROUTES
 // ========================================
 
+paymentRouter.use(paymentCallbacks);
 paymentRouter.use(requireAuth);
 
 paymentRouter.post('/initiate', requireRole('player', 'user'), async (req, res) => {
