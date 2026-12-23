@@ -1,3 +1,13 @@
+import { fileURLToPath } from 'node:url';
+
+export const emailLogo = {
+  filename: 'navbar-logo.png',
+  path: fileURLToPath(new URL('../../assets/navbar-logo.png', import.meta.url)),
+  cid: 'logo@courtside',
+  contentType: 'image/png',
+  contentDisposition: 'inline' as const,
+};
+
 type EmailTemplateInput = {
   eyebrow: string;
   title: string;
@@ -18,7 +28,7 @@ const escapeHtml = (value: string) =>
 export const renderCourtSideEmail = (input: EmailTemplateInput) => `<!doctype html>
 <html><body style="margin:0;background:#f4f5ef;color:#172019;font-family:Arial,sans-serif">
 <div style="padding:32px 16px"><div style="max-width:560px;margin:auto;background:#fff;border:1px solid #dfe3d9;border-radius:20px;overflow:hidden">
-<div style="padding:24px 28px;border-bottom:1px solid #dfe3d9"><img src="${escapeHtml(`${process.env.CLIENT_URL ?? ''}/navbar-logo.png`)}" alt="CourtSide" style="display:block;width:154px;height:auto"></div>
+<div style="padding:24px 28px;border-bottom:1px solid #dfe3d9"><img src="cid:${emailLogo.cid}" width="154" alt="CourtSide" style="display:block;width:154px;height:auto"></div>
 <div style="padding:36px 28px"><p style="margin:0 0 12px;color:#6b8e23;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase">${escapeHtml(input.eyebrow)}</p>
 <h1 style="margin:0 0 18px;font-size:30px;line-height:1.12;letter-spacing:-.04em">${escapeHtml(input.title)}</h1>
 <p style="margin:0 0 12px;font-size:15px;line-height:1.7">${escapeHtml(input.greeting)}</p><p style="margin:0;font-size:15px;line-height:1.7;white-space:pre-line">${escapeHtml(input.message)}</p>

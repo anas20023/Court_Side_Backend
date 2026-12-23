@@ -5,8 +5,9 @@ import { userRouter } from './modules/user/user.routes.js';
 import { overviewRouter } from './modules/overview/overview.routes.js';
 import { mediaRouter } from './modules/media/media.routes.js';
 import { bookingRouter } from './modules/booking/booking.routes.js';
+import { dashboardRouter } from './modules/dashboard/dashboard.routes.js';
 import { paymentCallbacks, paymentRouter } from './modules/payment/payment.routes.js';
-
+ 
 export const router = Router();
 
 router.use('/courts', courtRouter);
@@ -15,6 +16,7 @@ router.use('/overview', overviewRouter);
 router.use('/media', mediaRouter);
 router.use('/bookings', bookingRouter);
 router.use('/payments', paymentRouter);
+router.use('/dashboard', dashboardRouter);
 // Existing sandbox checkouts retain the callback URLs sent during initialization.
 router.use('/api/v1/payments', paymentCallbacks);
 

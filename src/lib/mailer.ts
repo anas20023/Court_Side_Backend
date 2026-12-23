@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
-import { renderCourtSideEmail } from './email-template.js';
+import { emailLogo, renderCourtSideEmail } from './email-template.js';
 const transporter =
   env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASSWORD && env.MAIL_FROM
     ? nodemailer.createTransport({
@@ -29,6 +29,7 @@ export async function sendProviderDecisionEmail(
     to,
     subject,
     text: `Hi ${name},\n\nYour provider application has been ${approved ? 'approved' : 'rejected'}.${reason ? `\n\nReason: ${reason}` : ''}\n\nCourtSide`,
+    attachments: [emailLogo],
     html: renderCourtSideEmail({
       eyebrow: 'Provider application',
       title: approved ? 'You are ready to publish.' : 'Your application needs an update.',
