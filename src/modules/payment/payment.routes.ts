@@ -1,45 +1,85 @@
 import { Router } from 'express';
-import { paymentController } from './payment.controller.js';
-import { requireAuth } from '../../middlewares/auth.js';
+import { z } from 'zod';
+
+import { env } from '../../config/env.js';
+
+import { requireAuth, requireRole } from '../../middlewares/auth.js';
+
+import { initiatePaymentSchema, paymentCallbackSchema, bookingIdSchema } from './payment.schema.js';
+
+import * as service from './payment.service.js';
 
 export const paymentRouter = Router();
 
-// Protected routes
-paymentRouter.post(
-    '/initiate',
-    requireAuth,
-    paymentController.initiatePayment
-);
+paymentRouter.use((_req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
 
-paymentRouter.get(
-    '/status/:bookingId',
-    requireAuth,
-    paymentController.getPaymentStatus
-);
+// ========================================
+// SSLCOMMERZ PUBLIC CALLBACKS
+// ========================================
 
-paymentRouter.get(
-    '/history',
-    requireAuth,
-    paymentController.getPaymentHistory
-);
+paymentRouter.post('/ipn', async (req, res) => {
+  const data = paymentCallbackSchema.parse(req.body);
 
-// SSLCOMMERZ callbacks
-paymentRouter.post(
-    '/success',
-    paymentController.paymentSuccess
-);
+  await service.reconcilePayment(data.tran_id, data.val_id);
 
-paymentRouter.post(
-    '/fail',
-    paymentController.paymentFailed
-);
+  res.status(200).send('OK');
+});
 
-paymentRouter.post(
-    '/cancel',
-    paymentController.paymentCancelled
-);
+paymentRouter.post(['/success', '/fail', '/cancel'], async (req, res) => {
+  const redirectUrl = new URL('/payment/result', env.CLIENT_URL);
 
-paymentRouter.post(
-    '/ipn',
-    paymentController.paymentIPN
-);
+  const parsed = paymentCallbackSchema.safeParse(req.body);
+
+  if (!parsed.success) {
+    redirectUrl.searchParams.set('check', 'pending');
+
+    return res.redirect(303, redirectUrl.toString());
+  }
+
+  try {
+    const result = await service.reconcilePayment(parsed.data.tran_id, parsed.data.val_id);
+
+    redirectUrl.searchParams.set('bookingId', result.bookingId);
+  } catch {
+    redirectUrl.searchParams.set('check', 'pending');
+  }
+
+  return res.redirect(303, redirectUrl.toString());
+});
+
+// ========================================
+// AUTHENTICATED ROUTES
+// ========================================
+
+paymentRouter.use(requireAuth);
+
+paymentRouter.post('/initiate', requireRole('player', 'user'), async (req, res) => {
+  const data = initiatePaymentSchema.parse(req.body);
+
+  const result = await service.initiatePayment(req.user!.id, data);
+
+  res.status(200).json(result);
+});
+
+paymentRouter.get('/history', async (req, res) => {
+  const page = z.coerce.number().int().min(1).max(100000).default(1).parse(req.query.page);
+
+  const pageSize = z.coerce.number().int().min(1).max(50).default(10).parse(req.query.pageSize);
+
+  res.json(await service.getPaymentHistory(req.user!.id, page, pageSize));
+});
+
+paymentRouter.get('/status/:bookingId', async (req, res) => {
+  const bookingId = bookingIdSchema.parse(req.params.bookingId);
+
+  res.json(await service.getPaymentStatus(bookingId, req.user!.id));
+});
+
+paymentRouter.post('/refresh/:bookingId', async (req, res) => {
+  const bookingId = bookingIdSchema.parse(req.params.bookingId);
+
+  res.json(await service.refreshPaymentStatus(bookingId, req.user!.id));
+});

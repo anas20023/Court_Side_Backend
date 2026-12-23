@@ -43,13 +43,13 @@ export const listBookings = async (
     items: items.map((item) =>
       item.courtSlot && item.bookingDate
         ? {
-          ...item,
-          courtSlot: {
-            ...item.courtSlot,
-            ...occurrence(item.bookingDate.toISOString().slice(0, 10), item.courtSlot),
-            priceMinor: item.payment?.amountMinor ?? item.courtSlot.priceMinor,
-          },
-        }
+            ...item,
+            courtSlot: {
+              ...item.courtSlot,
+              ...occurrence(item.bookingDate.toISOString().slice(0, 10), item.courtSlot),
+              priceMinor: item.payment?.amountMinor ?? item.courtSlot.priceMinor,
+            },
+          }
         : item,
     ),
     meta: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) },
@@ -130,30 +130,86 @@ export const updateBookingStatus = async (
   status: 'APPROVED' | 'COMPLETED' | 'CANCELLED',
 ) => {
   return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM "Booking" WHERE id = ${id} FOR UPDATE`;
-    const booking = await tx.booking.findUnique({ where: { id }, include: bookingInclude });
-    if (!booking) throw new AppError(404, 'Booking not found.');
-    const ownsBooking = booking.userId === userId;
-    const ownsCourt = booking.courtSlot?.court.providerId === userId;
-    if (role === 'player' || role === 'user') {
-      if (!ownsBooking || status !== 'CANCELLED')
-        throw new AppError(403, 'You can only cancel your own booking.');
-    } else if (role === 'provider' && (!ownsCourt || (status === 'CANCELLED' && !ownsCourt))) {
-      throw new AppError(403, 'You can only manage bookings on your courts.');
-    } else if (role !== 'admin' && role !== 'provider') {
-      throw new AppError(403, 'You are not allowed to manage this booking.');
+    await tx.$queryRaw`
+      SELECT id
+      FROM "Booking"
+      WHERE id = ${id}
+      FOR UPDATE
+    `;
+
+    const booking = await tx.booking.findUnique({
+      where: {
+        id,
+      },
+      include: bookingInclude,
+    });
+
+    if (!booking) {
+      throw new AppError(404, 'Booking not found.');
     }
-    if (booking.status === status) return booking;
-    const allowed =
-      status === 'APPROVED'
-        ? booking.status === 'PAID' && booking.payment?.status === 'PAID'
-        : status === 'COMPLETED'
-          ? booking.status === 'APPROVED' && booking.payment?.status === 'PAID'
-          : booking.status === 'PENDING' &&
-          !booking.payment?.checkoutId &&
-          booking.payment?.status !== 'PAID';
-    if (!allowed) throw new AppError(409, 'Resolve payment or check the booking status first.');
-    return tx.booking.update({ where: { id }, data: { status }, include: bookingInclude });
+
+    const ownsBooking = booking.userId === userId;
+
+    const ownsCourt = booking.courtSlot?.court.providerId === userId;
+
+    if (role === 'player' || role === 'user') {
+      if (!ownsBooking || status !== 'CANCELLED') {
+        throw new AppError(403, 'You can only cancel your own booking.');
+      }
+    } else if (role === 'provider') {
+      if (!ownsCourt) {
+        throw new AppError(403, 'You can only manage your own court bookings.');
+      }
+    } else if (role !== 'admin') {
+      throw new AppError(403, 'You are not allowed to manage bookings.');
+    }
+
+    if (booking.status === status) {
+      return booking;
+    }
+
+    if (status === 'APPROVED') {
+      if (booking.status !== 'PAID' || booking.payment?.status !== 'PAID') {
+        throw new AppError(409, 'Payment must be completed before approval.');
+      }
+    }
+
+    if (status === 'COMPLETED') {
+      if (booking.status !== 'APPROVED' || booking.payment?.status !== 'PAID') {
+        throw new AppError(409, 'Only approved and paid bookings can be completed.');
+      }
+    }
+
+    if (status === 'CANCELLED') {
+      if (booking.status !== 'PENDING') {
+        throw new AppError(409, 'Only pending bookings can be cancelled directly.');
+      }
+
+      if (booking.payment?.checkoutId || booking.payment?.status === 'PAID') {
+        throw new AppError(409, 'Resolve the existing payment before cancellation.');
+      }
+
+      const review = await tx.paymentAttempt.findFirst({
+        where: {
+          bookingId: id,
+          status: 'REVIEW',
+        },
+      });
+
+      if (review) {
+        throw new AppError(409, 'Payment is under review.');
+      }
+    }
+
+    return tx.booking.update({
+      where: {
+        id,
+      },
+      data: {
+        status,
+      },
+      include: bookingInclude,
+    });
   });
 };
 
