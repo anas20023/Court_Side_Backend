@@ -7,6 +7,9 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "tsx watch src/server.ts",
     "build": "prisma generate && tsc",
+    "format": "prettier --write \"src/**/*.ts\" \"*.json\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"*.json\"",
+    "format:prisma": "prisma format",
     "start": "node dist/server.js"
   },
   "keywords": [],
@@ -33,6 +36,7 @@
     "@types/morgan": "^1.9.10",
     "@types/node": "^22.20.8",
     "@types/pg": "^8.23.1",
+    "prettier": "^3.10.3",
     "prisma": "^7.10.1",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3"

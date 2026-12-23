@@ -1,8 +1,22 @@
-import type { RequestHandler } from "express";
-import { courtCreateSchema, courtUpdateSchema } from "./court.schema.js";
-import * as service from "./court.service.js";
-export const list: RequestHandler = async (req, res) => res.json(await service.listCourts(req.query.q as string, req.query.area as string));
-export const get: RequestHandler = async (req, res) => res.json(await service.getCourt(String(req.params.id)));
-export const create: RequestHandler = async (req, res) => res.status(201).json(await service.createCourt(req.user!.id, courtCreateSchema.parse(req.body)));
-export const update: RequestHandler = async (req, res) => res.json(await service.updateCourt(String(req.params.id), req.user!.id, courtUpdateSchema.parse(req.body), req.user!.role === "admin"));
-export const remove: RequestHandler = async (req, res) => { await service.deleteCourt(String(req.params.id), req.user!.id, req.user!.role === "admin"); res.status(204).send(); };
+import type { RequestHandler } from 'express';
+import { courtCreateSchema, courtUpdateSchema } from './court.schema.js';
+import * as service from './court.service.js';
+export const list: RequestHandler = async (req, res) =>
+  res.json(await service.listCourts(req.query.q as string, req.query.area as string));
+export const get: RequestHandler = async (req, res) =>
+  res.json(await service.getCourt(String(req.params.id)));
+export const create: RequestHandler = async (req, res) =>
+  res.status(201).json(await service.createCourt(req.user!.id, courtCreateSchema.parse(req.body)));
+export const update: RequestHandler = async (req, res) =>
+  res.json(
+    await service.updateCourt(
+      String(req.params.id),
+      req.user!.id,
+      courtUpdateSchema.parse(req.body),
+      req.user!.role === 'admin',
+    ),
+  );
+export const remove: RequestHandler = async (req, res) => {
+  await service.deleteCourt(String(req.params.id), req.user!.id, req.user!.role === 'admin');
+  res.status(204).send();
+};
