@@ -34,9 +34,9 @@ Use the [local login page](http://localhost:3000/login) after creating the accou
 
 | Role | Email | Example password |
 | --- | --- | --- |
-| Player | player@example.com | DemoPlayer!42 |
-| Provider | provider@example.com | DemoProvider!42 |
-| Admin | admin@example.com | DemoAdmin!42 |
+| Player | `player@ph.com` | `player@ph.com` |
+| Provider | `provider@ph.com` | `provider@ph.com` |
+| Admin | `admin@ph.com` | `admin@ph.com` |
 
 New accounts start as players. In the local database, use `npx prisma studio` to set the admin account's `user.role` to `admin`. Sign in as admin and assign the provider role in Users. Sign back in after role changes.
 
