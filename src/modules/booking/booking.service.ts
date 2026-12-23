@@ -43,13 +43,13 @@ export const listBookings = async (
     items: items.map((item) =>
       item.courtSlot && item.bookingDate
         ? {
-            ...item,
-            courtSlot: {
-              ...item.courtSlot,
-              ...occurrence(item.bookingDate.toISOString().slice(0, 10), item.courtSlot),
-              priceMinor: item.payment?.amountMinor ?? item.courtSlot.priceMinor,
-            },
-          }
+          ...item,
+          courtSlot: {
+            ...item.courtSlot,
+            ...occurrence(item.bookingDate.toISOString().slice(0, 10), item.courtSlot),
+            priceMinor: item.payment?.amountMinor ?? item.courtSlot.priceMinor,
+          },
+        }
         : item,
     ),
     meta: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) },
@@ -129,19 +129,32 @@ export const updateBookingStatus = async (
   role: string,
   status: 'APPROVED' | 'COMPLETED' | 'CANCELLED',
 ) => {
-  const booking = await prisma.booking.findUnique({ where: { id }, include: bookingInclude });
-  if (!booking) throw new AppError(404, 'Booking not found.');
-  const ownsBooking = booking.userId === userId;
-  const ownsCourt = booking.courtSlot?.court.providerId === userId;
-  if (role === 'player' || role === 'user') {
-    if (!ownsBooking || status !== 'CANCELLED')
-      throw new AppError(403, 'You can only cancel your own booking.');
-  } else if (role === 'provider' && (!ownsCourt || (status === 'CANCELLED' && !ownsCourt))) {
-    throw new AppError(403, 'You can only manage bookings on your courts.');
-  } else if (role !== 'admin' && role !== 'provider') {
-    throw new AppError(403, 'You are not allowed to manage this booking.');
-  }
-  return prisma.booking.update({ where: { id }, data: { status }, include: bookingInclude });
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "Booking" WHERE id = ${id} FOR UPDATE`;
+    const booking = await tx.booking.findUnique({ where: { id }, include: bookingInclude });
+    if (!booking) throw new AppError(404, 'Booking not found.');
+    const ownsBooking = booking.userId === userId;
+    const ownsCourt = booking.courtSlot?.court.providerId === userId;
+    if (role === 'player' || role === 'user') {
+      if (!ownsBooking || status !== 'CANCELLED')
+        throw new AppError(403, 'You can only cancel your own booking.');
+    } else if (role === 'provider' && (!ownsCourt || (status === 'CANCELLED' && !ownsCourt))) {
+      throw new AppError(403, 'You can only manage bookings on your courts.');
+    } else if (role !== 'admin' && role !== 'provider') {
+      throw new AppError(403, 'You are not allowed to manage this booking.');
+    }
+    if (booking.status === status) return booking;
+    const allowed =
+      status === 'APPROVED'
+        ? booking.status === 'PAID' && booking.payment?.status === 'PAID'
+        : status === 'COMPLETED'
+          ? booking.status === 'APPROVED' && booking.payment?.status === 'PAID'
+          : booking.status === 'PENDING' &&
+          !booking.payment?.checkoutId &&
+          booking.payment?.status !== 'PAID';
+    if (!allowed) throw new AppError(409, 'Resolve payment or check the booking status first.');
+    return tx.booking.update({ where: { id }, data: { status }, include: bookingInclude });
+  });
 };
 
 export const updatePaymentStatus = async (
@@ -150,17 +163,35 @@ export const updatePaymentStatus = async (
   role: string,
   status: 'PAID' | 'FAILED' | 'REFUNDED',
 ) => {
-  const payment = await prisma.payment.findUnique({
-    where: { bookingId: id },
-    include: { booking: { include: bookingInclude } },
-  });
-  if (!payment) throw new AppError(404, 'Payment not found.');
-  const ownsCourt = payment.booking.courtSlot?.court.providerId === userId;
-  if (role !== 'admin' && !(role === 'provider' && ownsCourt))
-    throw new AppError(403, 'You are not allowed to update this payment.');
-  return prisma.payment.update({
-    where: { bookingId: id },
-    data: { status, paidAt: status === 'PAID' ? new Date() : null },
-    include: { booking: { include: bookingInclude } },
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "Booking" WHERE id = ${id} FOR UPDATE`;
+    const payment = await tx.payment.findUnique({
+      where: { bookingId: id },
+      include: { booking: { include: bookingInclude } },
+    });
+    if (!payment) throw new AppError(404, 'Payment not found.');
+    const ownsCourt = payment.booking.courtSlot?.court.providerId === userId;
+    if (role !== 'admin' && !(role === 'provider' && ownsCourt))
+      throw new AppError(403, 'You are not allowed to update this payment.');
+    if (payment.checkoutId) throw new AppError(409, 'Online payments cannot be edited manually.');
+    if (
+      status === 'REFUNDED' ||
+      payment.status === 'PAID' ||
+      payment.status === 'REFUNDED' ||
+      payment.booking.status !== 'PENDING' ||
+      payment.booking.holdExpiresAt <= new Date()
+    )
+      throw new AppError(
+        409,
+        'Manual updates require a current unpaid booking. Refunds require a separate workflow.',
+      );
+    if (status === 'PAID') {
+      await tx.booking.update({ where: { id }, data: { status: 'PAID' } });
+    }
+    return tx.payment.update({
+      where: { bookingId: id },
+      data: { status, paidAt: status === 'PAID' ? new Date() : null },
+      include: { booking: { include: bookingInclude } },
+    });
   });
 };

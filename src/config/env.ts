@@ -14,5 +14,8 @@ const schema = z.object({
   IMAGEKIT_PUBLIC_KEY: z.string().optional(),
   IMAGEKIT_PRIVATE_KEY: z.string().optional(),
   IMAGEKIT_URL_ENDPOINT: z.string().url().optional(),
+  SSLCOMMERZ_STORE_ID: z.string().min(1),
+  SSLCOMMERZ_STORE_PASSWORD: z.string().min(1),
+  BACKEND_URL: z.string().url(),
 });
 export const env = schema.parse(process.env);
