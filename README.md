@@ -2,7 +2,7 @@
 
 **Find a court, book a slot and keep your payment record in one place.**
 
-[Features](#features) · [Demo accounts](#admin-login-and-demo-accounts) · [Local setup](#run-locally) · [Frontend](https://github.com/anas20023/CourtSide_Frontend) · [API](https://github.com/anas20023/Court_Side_Backend)
+[Features](#features) · [Database ERD](#database-erd) · [Demo accounts](#admin-login-and-demo-accounts) · [Local setup](#run-locally) · [Frontend](https://github.com/anas20023/CourtSide_Frontend) · [API](https://github.com/anas20023/Court_Side_Backend)
 
 ## Problem
 
@@ -46,6 +46,32 @@ Public web and API links are awaiting confirmation. For local development, open 
 3. Set `CLIENT_URL` to the frontend origin so the browser returns to `/payment/result` after checkout.
 
 Checkout requires a pending reservation of at least **BDT 10**. The API verifies the transaction ID, currency and amount with SSLCOMMERZ before marking a booking paid. Late or risky payments go to review.
+
+## Database ERD
+
+[View the full diagram with columns and keys (PNG)](assets/courtside-erd.png) · [Browse the Prisma schema](prisma/schema.prisma)
+
+```mermaid
+erDiagram
+    User ||--o{ Session : starts
+    User ||--o{ Account : links
+    User ||--o| ProviderInterest : submits
+    User ||--o{ Court : manages
+    Court ||--o{ CourtImage : displays
+    Court ||--o{ CourtSlot : offers
+    User ||--o{ Booking : makes
+    CourtSlot |o--o{ Booking : schedules
+    Booking ||--o| Review : receives
+    Booking ||--o| Payment : has
+    Payment ||--o{ PaymentAttempt : tracks
+    Verification
+    Jwks
+    EmailJob
+```
+
+A booking can have one payment and one review. Each checkout retry gets its own `PaymentAttempt` under the same payment. The schema allows a booking without a court slot.
+
+`Verification`, `Jwks` and `EmailJob` stand alone because they have no foreign keys.
 
 ## Design decision
 
