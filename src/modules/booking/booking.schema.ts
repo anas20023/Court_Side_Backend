@@ -22,3 +22,5 @@ export const bookingStatusSchema = z.object({
 export const paymentStatusSchema = z.object({
   status: z.enum(['PAID', 'FAILED', 'REFUNDED']),
 });
+
+export type BookingCreate = z.infer<typeof bookingCreateSchema>;

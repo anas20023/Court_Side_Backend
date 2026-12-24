@@ -1,10 +1,11 @@
+import { pageMeta } from '../../lib/pagination.js';
 import { queueEmail } from '../../lib/mailer.js';
 import type { CourtCreate, CourtUpdate } from './court.schema.js';
 import { prisma } from '../../lib/prisma.js';
 import { AppError } from '../../lib/app-error.js';
-import type { Prisma } from '../../generated/prisma/client.js';
+import type { Prisma, Court, CourtSlot } from '../../generated/prisma/client.js';
 
-import { occurrence, scheduleDate } from './schedule.js';
+import { occurrence, scheduleDate, todayInDhaka, validateSchedule } from './schedule.js';
 
 function publicDetails(day: string, max?: number) {
   return {
@@ -174,18 +175,8 @@ export const listProviderCourts = async (providerId: string, page = 1, pageSize 
     }),
     prisma.court.count({ where }),
   ]);
-  return { items, meta: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) } };
+  return { items, meta: pageMeta(page, pageSize, total) };
 };
-export function validateSchedule(slots: { startsAt: string; endsAt: string }[]) {
-  const ordered = [...slots].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-  for (const [index, slot] of ordered.entries()) {
-    if (slot.endsAt <= slot.startsAt)
-      throw new AppError(422, 'Each slot must end after it starts.');
-    if (index > 0 && ordered[index - 1].endsAt > slot.startsAt)
-      throw new AppError(409, 'Slots for this court cannot overlap. Choose another time.');
-  }
-}
-
 export const createCourt = (providerId: string, data: CourtCreate) => {
   validateSchedule(data.slots);
   return prisma.court.create({
@@ -200,16 +191,80 @@ export const createCourt = (providerId: string, data: CourtCreate) => {
     include: { images: true, slots: true },
   });
 };
+async function checkCourtOwner(id: string, providerId: string, isAdmin: boolean) {
+  const court = await prisma.court.findUnique({ where: { id }, select: { providerId: true } });
+  if (!court) throw new AppError(404, 'Court not found');
+  if (!isAdmin && court.providerId !== providerId)
+    throw new AppError(403, 'You do not own this court');
+}
+
+async function notifyScheduleChanges(
+  tx: Prisma.TransactionClient,
+  updated: Court & { slots: CourtSlot[] },
+  before: CourtSlot[],
+) {
+  const previous = new Map(before.map((slot) => [slot.id, slot]));
+  const changed = updated.slots.filter((s) => {
+    const old = previous.get(s.id);
+    return (
+      !old ||
+      old.startsAt !== s.startsAt ||
+      old.endsAt !== s.endsAt ||
+      old.priceMinor !== s.priceMinor ||
+      old.isActive !== s.isActive
+    );
+  });
+  if (!changed.length) return;
+  const owner = await tx.user.findUniqueOrThrow({
+    where: { id: updated.providerId },
+    select: { email: true },
+  });
+  const lines = changed.map(
+    (s) =>
+      s.startsAt +
+      ' – ' +
+      s.endsAt +
+      ' · ' +
+      (s.isActive ? updated.currency + ' ' + (s.priceMinor / 100).toFixed(2) : 'Unavailable'),
+  );
+  await queueEmail(
+    tx,
+    owner.email,
+    'Slot schedule updated',
+    [updated.name, ...lines].join('\n'),
+    '/dashboard/provider?view=inventory',
+  );
+  const affected = await tx.booking.findMany({
+    where: {
+      courtSlotId: { in: changed.map((s) => s.id) },
+      status: { in: ['PENDING', 'APPROVED', 'PAID'] },
+      bookingDate: {
+        gte: new Date(todayInDhaka()),
+      },
+    },
+    select: { user: { select: { email: true } } },
+    distinct: ['userId'],
+  });
+  if (affected.length)
+    await tx.emailJob.createMany({
+      data: affected.map(({ user }) => ({
+        to: user.email,
+        subject: 'Slot schedule updated',
+        message:
+          updated.name +
+          ' updated its schedule. Your existing reservation and quoted price are unchanged. Check your booking for details.',
+        link: '/dashboard/player?view=bookings',
+      })),
+    });
+}
+
 export const updateCourt = async (
   id: string,
   providerId: string,
   data: CourtUpdate,
   isAdmin: boolean,
 ) => {
-  const court = await prisma.court.findUnique({ where: { id }, select: { providerId: true } });
-  if (!court) throw new AppError(404, 'Court not found');
-  if (!isAdmin && court.providerId !== providerId)
-    throw new AppError(403, 'You do not own this court');
+  await checkCourtOwner(id, providerId, isAdmin);
   const { images, slots, ...details } = data;
   return prisma.$transaction(async (tx) => {
     // Serialize schedule changes on the parent court before checking availability.
@@ -257,69 +312,12 @@ export const updateCourt = async (
     });
     if (slots?.length) {
       validateSchedule(updated.slots);
-      const changed = updated.slots.filter((s) => {
-        const old = before.find((item) => item.id === s.id);
-        return (
-          !old ||
-          old.startsAt !== s.startsAt ||
-          old.endsAt !== s.endsAt ||
-          old.priceMinor !== s.priceMinor ||
-          old.isActive !== s.isActive
-        );
-      });
-      if (changed.length) {
-        const owner = await tx.user.findUniqueOrThrow({
-          where: { id: court.providerId },
-          select: { email: true },
-        });
-        const lines = changed.map(
-          (s) =>
-            s.startsAt +
-            ' – ' +
-            s.endsAt +
-            ' · ' +
-            (s.isActive ? updated.currency + ' ' + (s.priceMinor / 100).toFixed(2) : 'Unavailable'),
-        );
-        await queueEmail(
-          tx,
-          owner.email,
-          'Slot schedule updated',
-          [updated.name, ...lines].join('\n'),
-          '/dashboard/provider?view=inventory',
-        );
-        const affected = await tx.booking.findMany({
-          where: {
-            courtSlotId: { in: changed.map((s) => s.id) },
-            status: { in: ['PENDING', 'APPROVED', 'PAID'] },
-            bookingDate: {
-              gte: new Date(
-                new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Dhaka' }).format(new Date()),
-              ),
-            },
-          },
-          select: { user: { select: { email: true } } },
-          distinct: ['userId'],
-        });
-        if (affected.length)
-          await tx.emailJob.createMany({
-            data: affected.map(({ user }) => ({
-              to: user.email,
-              subject: 'Slot schedule updated',
-              message:
-                updated.name +
-                ' updated its schedule. Your existing reservation and quoted price are unchanged. Check your booking for details.',
-              link: '/dashboard/player?view=bookings',
-            })),
-          });
-      }
+      await notifyScheduleChanges(tx, updated, before);
     }
     return updated;
   });
 };
 export const deleteCourt = async (id: string, providerId: string, isAdmin: boolean) => {
-  const court = await prisma.court.findUnique({ where: { id }, select: { providerId: true } });
-  if (!court) throw new AppError(404, 'Court not found');
-  if (!isAdmin && court.providerId !== providerId)
-    throw new AppError(403, 'You do not own this court');
+  await checkCourtOwner(id, providerId, isAdmin);
   return prisma.court.delete({ where: { id } });
 };

@@ -1,9 +1,11 @@
+import { pageMeta } from '../../lib/pagination.js';
 import { bookingScope } from './access.js';
 import type { AuthUser } from '../../middlewares/auth.js';
-import type { Prisma } from '../../generated/prisma/client.js';
+import type { BookingStatus } from '../../generated/prisma/enums.js';
 import { notifyBooking } from '../../lib/mailer.js';
 import { occurrence, scheduleDate } from '../court/schedule.js';
-import { prisma } from '../../lib/prisma.js';
+import type { BookingCreate } from './booking.schema.js';
+import { lockBooking, prisma } from '../../lib/prisma.js';
 import { AppError } from '../../lib/app-error.js';
 
 const bookingInclude = {
@@ -18,17 +20,14 @@ const bookingInclude = {
 } as const;
 
 export const listBookings = async (
-  userId: string,
-  role: AuthUser['role'],
+  user: AuthUser,
   page: number,
   pageSize: number,
   history: boolean,
 ) => {
-  const ownership = bookingScope({ role, id: userId });
-  const status: Prisma.BookingWhereInput['status'] = history
-    ? { in: ['COMPLETED', 'CANCELLED', 'EXPIRED'] }
-    : { notIn: ['COMPLETED', 'CANCELLED', 'EXPIRED'] };
-  const where = { ...ownership, status };
+  const archived: BookingStatus[] = ['COMPLETED', 'CANCELLED', 'EXPIRED'];
+  const status = history ? { in: archived } : { notIn: archived };
+  const where = { ...bookingScope(user), status };
   const [items, total] = await prisma.$transaction([
     prisma.booking.findMany({
       where,
@@ -46,22 +45,19 @@ export const listBookings = async (
             ...item,
             courtSlot: {
               ...item.courtSlot,
-              ...occurrence(item.bookingDate.toISOString().slice(0, 10), item.courtSlot),
+              ...occurrence(item.bookingDate, item.courtSlot),
               priceMinor: item.payment?.amountMinor ?? item.courtSlot.priceMinor,
             },
           }
         : item,
     ),
-    meta: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) },
+    meta: pageMeta(page, pageSize, total),
   };
 };
 
 export const createBooking = async (
   userId: string,
-  courtSlotId: string,
-  idempotencyKey: string,
-  day: string,
-  expected?: { priceMinor: number; startsAt: string; endsAt: string; currency: string },
+  { courtSlotId, idempotencyKey, date: day, expected }: BookingCreate,
 ) => {
   const retry = async () => {
     const existing = await prisma.booking.findUnique({
@@ -127,8 +123,7 @@ export const createBooking = async (
 
 export const updateBookingStatus = async (
   id: string,
-  userId: string,
-  role: string,
+  { id: userId, role }: AuthUser,
   status: 'APPROVED' | 'COMPLETED' | 'CANCELLED',
 ) => {
   return prisma.$transaction(async (tx) => {
@@ -140,9 +135,7 @@ export const updateBookingStatus = async (
     `;
 
     const booking = await tx.booking.findUnique({
-      where: {
-        id,
-      },
+      where: { id },
       include: bookingInclude,
     });
 
@@ -170,17 +163,14 @@ export const updateBookingStatus = async (
       return booking;
     }
 
-    if (status === 'APPROVED') {
-      if (booking.status !== 'PAID' || booking.payment?.status !== 'PAID') {
-        throw new AppError(409, 'Payment must be completed before approval.');
-      }
-    }
+    if (status === 'APPROVED' && (booking.status !== 'PAID' || booking.payment?.status !== 'PAID'))
+      throw new AppError(409, 'Payment must be completed before approval.');
 
-    if (status === 'COMPLETED') {
-      if (booking.status !== 'APPROVED' || booking.payment?.status !== 'PAID') {
-        throw new AppError(409, 'Only approved and paid bookings can be completed.');
-      }
-    }
+    if (
+      status === 'COMPLETED' &&
+      (booking.status !== 'APPROVED' || booking.payment?.status !== 'PAID')
+    )
+      throw new AppError(409, 'Only approved and paid bookings can be completed.');
 
     if (status === 'CANCELLED') {
       if (booking.status !== 'PENDING') {
@@ -205,12 +195,8 @@ export const updateBookingStatus = async (
 
     await notifyBooking(tx, id, 'Booking', status);
     return tx.booking.update({
-      where: {
-        id,
-      },
-      data: {
-        status,
-      },
+      where: { id },
+      data: { status },
       include: bookingInclude,
     });
   });
@@ -218,12 +204,11 @@ export const updateBookingStatus = async (
 
 export const updatePaymentStatus = async (
   id: string,
-  userId: string,
-  role: string,
+  { id: userId, role }: AuthUser,
   status: 'PAID' | 'FAILED' | 'REFUNDED',
 ) => {
   return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM "Booking" WHERE id = ${id} FOR UPDATE`;
+    await lockBooking(tx, id);
     const payment = await tx.payment.findUnique({
       where: { bookingId: id },
       include: { booking: { include: bookingInclude } },

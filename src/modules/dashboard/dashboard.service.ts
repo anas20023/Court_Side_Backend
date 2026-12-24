@@ -1,23 +1,22 @@
 import { BookingStatus, PaymentStatus } from '../../generated/prisma/enums.js';
 import { prisma } from '../../lib/prisma.js';
 
+import { todayInDhaka } from '../court/schedule.js';
 import { bookingScope } from '../booking/access.js';
 import type { AuthUser } from '../../middlewares/auth.js';
 
 export const getStats = async (user: AuthUser) => {
   const scope = bookingScope(user);
-  const today = new Date(
-    new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(new Date()),
-  );
+  const today = new Date(todayInDhaka());
 
-  const [bookingGroups, paymentGroups, upcoming, paid] = await Promise.all([
+  const [bookingGroups, paymentGroups, upcoming] = await Promise.all([
     prisma.booking.groupBy({
       by: ['status'],
       where: scope,
       _count: { _all: true },
     }),
     prisma.payment.groupBy({
-      by: ['status'],
+      by: ['status', 'currency'],
       where: { booking: scope },
       _count: { _all: true },
       _sum: { amountMinor: true },
@@ -28,11 +27,6 @@ export const getStats = async (user: AuthUser) => {
         bookingDate: { gte: today },
         status: { in: [BookingStatus.PAID, BookingStatus.APPROVED] },
       },
-    }),
-    prisma.payment.groupBy({
-      by: ['currency'],
-      where: { booking: scope, status: 'PAID' },
-      _sum: { amountMinor: true },
     }),
   ]);
 
@@ -49,11 +43,13 @@ export const getStats = async (user: AuthUser) => {
     Object.values(PaymentStatus).map((status) => [status, { count: 0, amountMinor: 0 }]),
   ) as Record<PaymentStatus, { count: number; amountMinor: number }>;
 
-  for (const group of paymentGroups) {
-    paymentsByStatus[group.status] = {
-      count: group._count._all,
-      amountMinor: group._sum.amountMinor ?? 0,
-    };
+  const paidByCurrency = [];
+  for (const { status, currency, _count, _sum } of paymentGroups) {
+    const amountMinor = _sum.amountMinor ?? 0;
+    const totals = paymentsByStatus[status];
+    totals.count += _count._all;
+    totals.amountMinor += amountMinor;
+    if (status === 'PAID') paidByCurrency.push({ currency, amountMinor });
   }
 
   return {
@@ -63,10 +59,7 @@ export const getStats = async (user: AuthUser) => {
       byStatus: bookingsByStatus,
     },
     payments: {
-      paidByCurrency: paid.map((row) => ({
-        currency: row.currency,
-        amountMinor: row._sum.amountMinor ?? 0,
-      })),
+      paidByCurrency,
       totalSpentMinor: paymentsByStatus.PAID.amountMinor,
       totalRefundedMinor: paymentsByStatus.REFUNDED.amountMinor,
       byStatus: paymentsByStatus,

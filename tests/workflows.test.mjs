@@ -33,6 +33,7 @@ const db = {
   user: {
     findUnique: async ({ where }) => ({
       id: where.id,
+      email: where.id + '@example.test',
       role: where.id === 'other' ? 'player' : where.id,
     }),
   },
@@ -71,7 +72,7 @@ const db = {
     count: async () => Number(!!review),
   },
   emailJob: { createMany: async ({ data }) => jobs.push(...data) },
-  $transaction: (ops) => Promise.all(ops),
+  $transaction: (ops) => (typeof ops === 'function' ? ops(db) : Promise.all(ops)),
 };
 let jwks, server, privateKey, base;
 before(async () => {
@@ -166,4 +167,60 @@ test('payment and slot updates queue separate messages for both parties', async 
     ['player@example.test', 'owner@example.test'],
   );
   assert(jobs.every((j) => j.message.includes('10:00') && j.message.includes('BDT 900.00')));
+});
+
+test('provider applications are private and only admins can decide pending requests', async () => {
+  const path = '/users/provider-applications';
+  const input = {
+    location: 'Dhaka',
+    phoneNumber: '123456',
+    email: 'player@example.test',
+    descriptionMarkdown: '**Club**',
+  };
+  let application;
+  const promotions = [],
+    mail = [];
+  db.providerInterest = {
+    findUnique: async ({ where }) => (application?.userId === where.userId ? application : null),
+    upsert: async ({ create, update }) =>
+      (application = application
+        ? { ...application, ...update }
+        : { ...create, id: 'app', status: 'PENDING' }),
+    findMany: async ({ where }) => (application.status === where.status ? [application] : []),
+    count: async () => 1,
+    updateMany: async ({ where, data }) => {
+      if (where.id !== application.id || where.status !== application.status) return { count: 0 };
+      Object.assign(application, data);
+      return { count: 1 };
+    },
+    findUniqueOrThrow: async () => ({ ...application, user: booking.user }),
+  };
+  db.user.update = async ({ where, data }) => promotions.push([where.id, data.role]);
+  db.emailJob.create = async ({ data }) => mail.push(data.to);
+  const submit = () => request('player', path, 'POST', input);
+  const decide = (role, status, rejectionReason) =>
+    request(role, path + '/app', 'PATCH', { status, rejectionReason });
+  assert.equal((await request(null, path + '/me')).status, 401);
+  assert.equal((await submit()).status, 201);
+  assert.equal((await submit()).status, 409);
+  assert.equal(await (await request('other', path + '/me')).json(), null);
+  assert.equal((await request('player', path)).status, 403);
+  const list = await (await request('admin', path + '?status=PENDING')).json();
+  assert.equal(list.items[0].userId, 'player');
+  assert.equal(list.meta.pageSize, 10);
+  assert.equal((await decide('provider', 'APPROVED')).status, 403);
+  assert.equal((await decide('admin', 'REJECTED', '  ')).status, 422);
+  assert.equal((await decide('admin', 'REJECTED', 'Missing details')).status, 200);
+  assert.deepEqual(promotions, []);
+  assert.equal((await submit()).status, 201);
+  assert.equal(application.rejectionReason, null);
+  assert.equal((await decide('admin', 'APPROVED')).status, 200);
+  assert.equal((await decide('admin', 'APPROVED')).status, 409);
+  assert.deepEqual(promotions, [['player', 'provider']]);
+  assert.deepEqual(mail, [
+    'player@example.test',
+    'admin@example.test',
+    'player@example.test',
+    'admin@example.test',
+  ]);
 });
