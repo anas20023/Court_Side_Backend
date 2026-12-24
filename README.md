@@ -111,7 +111,10 @@ Use the `/api/v1` prefix. Send the Better Auth bearer token for private requests
 
 | Route | Access |
 | --- | --- |
-| `GET /dashboard/stats` | Signed-in users, scoped by role |
+| `GET /dashboard/stats` | All roles. Booking and payment charts scoped to the signed-in user’s role |
+| `GET /overview/admin` | Admin. Platform counts and five most recent provider applications |
+| `GET /overview/provider` | Provider. Own court inventory by area and application status |
+| `GET /overview/player` | Player or user. Active courts by area |
 | `GET /payments/invoice/:bookingId` | Booking player, owning provider or admin |
 | `GET /reviews` | Signed-in users, scoped by role |
 | `POST /reviews` | Player with a completed visit |

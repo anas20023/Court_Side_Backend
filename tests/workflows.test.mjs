@@ -224,3 +224,90 @@ test('provider applications are private and only admins can decide pending reque
     'admin@example.test',
   ]);
 });
+
+test('overviews enforce role access and scope court counts to each dashboard', async () => {
+  const overview = (role, page = role) => request(role, '/overview/' + page);
+  assert.equal((await overview(null, 'admin')).status, 401);
+  assert.equal((await overview('player', 'admin')).status, 403);
+  assert.equal((await overview('admin', 'provider')).status, 403);
+  assert.equal((await overview('provider', 'player')).status, 403);
+
+  db.user.count = async () => 6;
+  db.providerInterest = {
+    count: async () => 2,
+    findMany: async ({ take }) => {
+      assert.equal(take, 5);
+      return [];
+    },
+    findUnique: async ({ where }) => {
+      assert.equal(where.userId, 'provider');
+      return null;
+    },
+  };
+  db.court = {
+    count: async ({ where }) => {
+      assert.equal(where.isActive, true);
+      return where.providerId ? 1 : 3;
+    },
+    groupBy: async ({ where }) => {
+      if (where.providerId) {
+        assert.deepEqual(where, { providerId: 'provider' });
+        return [{ area: 'Mirpur', _count: { _all: 2 } }];
+      }
+      assert.deepEqual(where, { isActive: true });
+      return [
+        { area: 'Banani', _count: { _all: 1 } },
+        { area: 'Dhaka', _count: { _all: 2 } },
+      ];
+    },
+  };
+  assert.deepEqual(await (await overview('admin')).json(), {
+    stats: { users: 6, courts: 3, applications: 2 },
+    recentApplications: [],
+  });
+  assert.deepEqual(await (await overview('provider')).json(), {
+    stats: { courts: 2, activeCourts: 1, applicationStatus: 'NOT_SUBMITTED' },
+    courtsByArea: [{ area: 'Mirpur', count: 2 }],
+  });
+  for (const role of ['player', 'user']) {
+    assert.deepEqual(await (await overview(role, 'player')).json(), {
+      stats: { availableCourts: 3 },
+      courtsByArea: [
+        { area: 'Banani', count: 1 },
+        { area: 'Dhaka', count: 2 },
+      ],
+    });
+  }
+  db.court.groupBy = async () => [];
+  assert.deepEqual(await (await overview('player')).json(), {
+    stats: { availableCourts: 0 },
+    courtsByArea: [],
+  });
+});
+
+test('shared dashboard charts use the authenticated role to scope bookings and payments', async () => {
+  const path = '/dashboard/stats';
+  assert.equal((await request(null, path)).status, 401);
+  for (const [role, scope] of Object.entries({
+    admin: {},
+    provider: { courtSlot: { court: { providerId: 'provider' } } },
+    player: { userId: 'player' },
+  })) {
+    db.booking.groupBy = async ({ where }) => {
+      assert.deepEqual(where, scope);
+      return [{ status: 'PAID', _count: { _all: 1 } }];
+    };
+    db.booking.count = async () => 1;
+    db.payment.groupBy = async ({ where }) => {
+      assert.deepEqual(where.booking, scope);
+      return [];
+    };
+    const response = await request(role, path);
+    assert.equal(response.status, 200);
+    const { bookings, payments } = await response.json();
+    assert.equal(bookings.total, 1);
+    assert.equal(bookings.byStatus.PAID, 1);
+    assert.deepEqual(Object.keys(payments).sort(), ['byStatus', 'paidByCurrency']);
+    assert.deepEqual(payments.byStatus.PAID, { count: 0 });
+  }
+});

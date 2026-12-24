@@ -40,16 +40,13 @@ export const getStats = async (user: AuthUser) => {
   }
 
   const paymentsByStatus = Object.fromEntries(
-    Object.values(PaymentStatus).map((status) => [status, { count: 0, amountMinor: 0 }]),
-  ) as Record<PaymentStatus, { count: number; amountMinor: number }>;
+    Object.values(PaymentStatus).map((status) => [status, { count: 0 }]),
+  ) as Record<PaymentStatus, { count: number }>;
 
   const paidByCurrency = [];
   for (const { status, currency, _count, _sum } of paymentGroups) {
-    const amountMinor = _sum.amountMinor ?? 0;
-    const totals = paymentsByStatus[status];
-    totals.count += _count._all;
-    totals.amountMinor += amountMinor;
-    if (status === 'PAID') paidByCurrency.push({ currency, amountMinor });
+    paymentsByStatus[status].count += _count._all;
+    if (status === 'PAID') paidByCurrency.push({ currency, amountMinor: _sum.amountMinor ?? 0 });
   }
 
   return {
@@ -58,11 +55,6 @@ export const getStats = async (user: AuthUser) => {
       upcoming,
       byStatus: bookingsByStatus,
     },
-    payments: {
-      paidByCurrency,
-      totalSpentMinor: paymentsByStatus.PAID.amountMinor,
-      totalRefundedMinor: paymentsByStatus.REFUNDED.amountMinor,
-      byStatus: paymentsByStatus,
-    },
+    payments: { paidByCurrency, byStatus: paymentsByStatus },
   };
 };

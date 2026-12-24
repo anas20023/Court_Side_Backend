@@ -247,6 +247,6 @@ test('dashboard keeps paid currencies separate and includes empty statuses', asy
     { currency: 'BDT', amountMinor: 300 },
     { currency: 'USD', amountMinor: 200 },
   ]);
-  assert.deepEqual(payments.byStatus.PAID, { count: 2, amountMinor: 500 });
+  assert.deepEqual(payments.byStatus.PAID, { count: 2 });
   assert.equal(payments.byStatus.REFUNDED.count, 0);
 });
