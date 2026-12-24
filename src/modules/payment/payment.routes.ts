@@ -1,3 +1,4 @@
+import { invoiceData, renderInvoice } from './invoice.js';
 import { Router } from 'express';
 import { z } from 'zod';
 
@@ -57,6 +58,16 @@ paymentCallbacks.post(['/success', '/fail', '/cancel'], async (req, res) => {
 
 paymentRouter.use(paymentCallbacks);
 paymentRouter.use(requireAuth);
+paymentRouter.get('/invoice/:bookingId', async (req, res) => {
+  const bookingId = bookingIdSchema.parse(req.params.bookingId);
+  const payment = await invoiceData(bookingId, req.user!);
+  const pdf = await renderInvoice(payment);
+  res
+    .set('Cache-Control', 'private, no-store')
+    .attachment('CourtSide-' + payment.bookingId + '.pdf')
+    .type('application/pdf')
+    .send(pdf);
+});
 
 paymentRouter.post('/initiate', requireRole('player', 'user'), async (req, res) => {
   const data = initiatePaymentSchema.parse(req.body);

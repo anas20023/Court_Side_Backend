@@ -1,3 +1,4 @@
+import { queueEmail } from '../../lib/mailer.js';
 import type { CourtCreate, CourtUpdate } from './court.schema.js';
 import { prisma } from '../../lib/prisma.js';
 import { AppError } from '../../lib/app-error.js';
@@ -225,6 +226,7 @@ export const updateCourt = async (
         }),
       },
     });
+    const before = slots?.length ? await tx.courtSlot.findMany({ where: { courtId: id } }) : [];
     const additions = [];
     for (const { id: slotId, ...changes } of slots ?? []) {
       if (!slotId) {
@@ -253,7 +255,64 @@ export const updateCourt = async (
         slots: { orderBy: { startsAt: 'asc' } },
       },
     });
-    if (slots?.length) validateSchedule(updated.slots);
+    if (slots?.length) {
+      validateSchedule(updated.slots);
+      const changed = updated.slots.filter((s) => {
+        const old = before.find((item) => item.id === s.id);
+        return (
+          !old ||
+          old.startsAt !== s.startsAt ||
+          old.endsAt !== s.endsAt ||
+          old.priceMinor !== s.priceMinor ||
+          old.isActive !== s.isActive
+        );
+      });
+      if (changed.length) {
+        const owner = await tx.user.findUniqueOrThrow({
+          where: { id: court.providerId },
+          select: { email: true },
+        });
+        const lines = changed.map(
+          (s) =>
+            s.startsAt +
+            ' – ' +
+            s.endsAt +
+            ' · ' +
+            (s.isActive ? updated.currency + ' ' + (s.priceMinor / 100).toFixed(2) : 'Unavailable'),
+        );
+        await queueEmail(
+          tx,
+          owner.email,
+          'Slot schedule updated',
+          [updated.name, ...lines].join('\n'),
+          '/dashboard/provider?view=inventory',
+        );
+        const affected = await tx.booking.findMany({
+          where: {
+            courtSlotId: { in: changed.map((s) => s.id) },
+            status: { in: ['PENDING', 'APPROVED', 'PAID'] },
+            bookingDate: {
+              gte: new Date(
+                new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Dhaka' }).format(new Date()),
+              ),
+            },
+          },
+          select: { user: { select: { email: true } } },
+          distinct: ['userId'],
+        });
+        if (affected.length)
+          await tx.emailJob.createMany({
+            data: affected.map(({ user }) => ({
+              to: user.email,
+              subject: 'Slot schedule updated',
+              message:
+                updated.name +
+                ' updated its schedule. Your existing reservation and quoted price are unchanged. Check your booking for details.',
+              link: '/dashboard/player?view=bookings',
+            })),
+          });
+      }
+    }
     return updated;
   });
 };

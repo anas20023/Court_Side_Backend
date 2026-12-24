@@ -133,6 +133,7 @@ model CourtSlot {
 }
 
 model Booking {
+  review         Review?
   id             String        @id @default(cuid())
   userId         String
   user           User          @relation(fields: [userId], references: [id], onDelete: Restrict)
@@ -242,4 +243,34 @@ model Jwks {
   expiresAt  DateTime?
 
   @@map("jwks")
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  HIDDEN
+}
+
+model Review {
+  bookingId String       @id
+  booking   Booking      @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  rating    Int
+  comment   String       @db.VarChar(500)
+  status    ReviewStatus @default(PENDING)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model EmailJob {
+  id        String   @id @default(cuid())
+  to        String
+  subject   String
+  message   String
+  link      String
+  attempts  Int      @default(0)
+  nextRun   DateTime @default(now())
+
+  @@index([nextRun])
 }

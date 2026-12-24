@@ -1,32 +1,41 @@
-# CourtSide backend
+# CourtSide · API
+
+**Find a court, book a slot and keep your payment record in one place.**
+
+[Features](#features) · [Demo accounts](#admin-login-and-demo-accounts) · [Local setup](#run-locally) · [Frontend](https://github.com/anas20023/CourtSide_Frontend) · [API](https://github.com/anas20023/Court_Side_Backend)
 
 ## Problem
 
-Players need to know which courts are free, what a slot costs and whether their payment secured it. Providers need to keep availability up to date as bookings come in. CourtSide brings schedules, reservations and payment status into one place.
+Players need to know which courts are free, what a slot costs and whether payment secured it. Providers need a schedule that stays accurate as reservations change. CourtSide connects both sides through a shared booking record.
 
 ## Live links
 
-Public URLs for the web app and API are pending confirmation.
+Public web and API links are awaiting confirmation. For local development, open the [web app](http://localhost:3000) or check [API health](http://localhost:5000/health).
 
-[Frontend repository](https://github.com/anas20023/CourtSide_Frontend) · [Backend repository](https://github.com/anas20023/Court_Side_Backend)
+## Features
 
-## Roles and features
-
-| Role | What they can do |
+| Role | Workspace |
 | --- | --- |
-| Player | Browse courts, compare time slots and prices, book, pay and review past bookings and payments. |
-| Provider | Publish courts with photos, manage schedules and prices, and review bookings and payments for their courts. |
-| Admin | Approve or reject provider applications, manage user roles and review booking and payment history across the platform. |
+| Player | Compare courts and turfs, reserve a slot, pay with SSLCOMMERZ and review completed visits. |
+| Provider | Publish photos and descriptions, manage prices and availability, approve bookings and read feedback from your venues. |
+| Admin | Decide provider applications, manage users and courts, monitor platform activity and publish or hide reviews. |
+
+- **Dashboards** show booking and payment charts for your account, your courts or the whole platform. Past records stay in Bookings and Payments.
+- **Invoices** are available under Payments for paid or refunded bookings. Only the booking player, court provider and admins can download the A4 PDF.
+- **Reviews** start in Bookings → History after completion. Players can submit one rating and comment per booking. Only reviews published by an admin appear on the homepage.
+- **Email** keeps applicants and decision makers informed. Players and providers receive payment and booking updates. Schedule edits notify the venue owner and affected players.
 
 ## Tech stack
 
-- **Frontend** — Next.js 16, React 19, TypeScript and Tailwind CSS.
-- **Backend** — Express 5, TypeScript, Zod, Prisma and PostgreSQL.
-- **Services** — Better Auth for sign-in, ImageKit for photos, Nodemailer for email and SSLCOMMERZ sandbox for payments.
+**Web** · Next.js 16, React 19, Tailwind CSS, Recharts and Better Auth
+
+**API** · Express 5, TypeScript, Zod, Prisma and PostgreSQL
+
+**Integrations** · ImageKit, SSLCOMMERZ sandbox, Nodemailer and PDFKit
 
 ## Design decision
 
-We hold a slot for 15 minutes during checkout. This gives the player time to finish payment without losing the slot to another booking. If the player leaves checkout, the hold expires so others can book.
+We save email jobs in the same database transaction as the change they describe. A cancelled transaction cannot send a false confirmation. If SMTP is temporarily unavailable, the worker retries delivery without asking the player to repeat checkout.
 
 ## Admin login and demo accounts
 
@@ -43,7 +52,7 @@ New accounts start as players. In the local database, use `npx prisma studio` to
 ## Run locally
 
 1. Install Node.js 24. Set up PostgreSQL and run the migrations in the CourtSide frontend README. Both apps share one database.
-2. Copy `.env.example` to `.env`. Set the same `DATABASE_URL` and fill in `SSLCOMMERZ_STORE_ID` and `SSLCOMMERZ_STORE_PASSWORD`. Configure SMTP for provider emails and ImageKit for uploads.
+2. Copy `.env.example` to `.env`. Set the same `DATABASE_URL` and fill in `SSLCOMMERZ_STORE_ID` and `SSLCOMMERZ_STORE_PASSWORD`. Configure SMTP for notifications and ImageKit for uploads.
 3. Keep the frontend running at `http://localhost:3000` for sign-in and `/api/auth/jwks`. From the backend directory run
 
 ```sh
@@ -55,3 +64,18 @@ npm run dev
 Check [health](http://localhost:5000/health). The API base is `http://localhost:5000/api/v1`. Set `BACKEND_URL` to the server origin only, such as `http://localhost:5000`. Use a publicly reachable HTTPS origin for gateway callbacks.
 
 For production, run `npm run build` then `npm start`. Include `assets/navbar-logo.png` alongside the `dist` directory for email.
+
+## API guide
+
+Use the `/api/v1` prefix. Send the Better Auth bearer token for private requests.
+
+| Route | Access |
+| --- | --- |
+| `GET /dashboard/stats` | Signed-in users, scoped by role |
+| `GET /payments/invoice/:bookingId` | Booking player, owning provider or admin |
+| `GET /reviews` | Signed-in users, scoped by role |
+| `POST /reviews` | Player with a completed visit |
+| `PATCH /reviews/:bookingId` | Admin, with status `PUBLISHED` or `HIDDEN` |
+| `GET /reviews/published` | Public |
+
+Run `npm test` for isolated workflow tests. Keep the API process running to deliver queued email. Configure SMTP and `MAIL_FROM` before starting it. Jobs that fail six times remain in `EmailJob` for inspection.

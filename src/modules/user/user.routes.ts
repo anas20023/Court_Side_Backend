@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../../lib/prisma.js';
 import { requireAuth, requireRole } from '../../middlewares/auth.js';
 import { AppError } from '../../lib/app-error.js';
-import { sendProviderDecisionEmail } from '../../lib/mailer.js';
+import { queueEmail } from '../../lib/mailer.js';
 export const userRouter = Router();
 const applicationSchema = z.object({
   location: z.string().trim().min(1, 'Location is required').max(160),
@@ -58,23 +58,43 @@ userRouter.patch(
       .parse(req.body);
     if (data.status === 'REJECTED' && !data.rejectionReason)
       throw new AppError(422, 'A rejection reason is required');
-    const application = await prisma.providerInterest.update({
-      where: { id: String(req.params.id) },
-      data: {
-        status: data.status,
-        rejectionReason: data.rejectionReason ?? null,
-        reviewedAt: new Date(),
-      },
-      include: { user: { select: { id: true, name: true, email: true } } },
+    const application = await prisma.$transaction(async (tx) => {
+      const id = String(req.params.id);
+      const approved = data.status === 'APPROVED';
+      const result = await tx.providerInterest.updateMany({
+        where: { id, status: 'PENDING' },
+        data: {
+          status: data.status,
+          rejectionReason: approved ? null : data.rejectionReason,
+          reviewedAt: new Date(),
+        },
+      });
+      if (!result.count) throw new AppError(409, 'This request is no longer pending.');
+      const row = await tx.providerInterest.findUniqueOrThrow({
+        where: { id },
+        include: { user: { select: { id: true, name: true, email: true } } },
+      });
+      if (approved) await tx.user.update({ where: { id: row.userId }, data: { role: 'provider' } });
+      const title = 'Provider application ' + data.status.toLowerCase();
+      await queueEmail(
+        tx,
+        row.user.email,
+        title,
+        approved
+          ? 'You can now publish courts and manage slots.'
+          : 'Your application was rejected. ' + data.rejectionReason,
+        approved ? '/dashboard/provider' : '/dashboard/player',
+      );
+      if (req.user!.email !== row.user.email)
+        await queueEmail(
+          tx,
+          req.user!.email,
+          title,
+          'Decision recorded for ' + row.user.name + ' at ' + row.location + '.',
+          '/dashboard/admin?view=queue',
+        );
+      return row;
     });
-    if (data.status === 'APPROVED')
-      await prisma.user.update({ where: { id: application.userId }, data: { role: 'provider' } });
-    await sendProviderDecisionEmail(
-      application.user.email,
-      application.user.name,
-      data.status,
-      data.rejectionReason,
-    );
     res.json(application);
   },
 );

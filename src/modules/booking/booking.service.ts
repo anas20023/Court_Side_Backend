@@ -1,8 +1,13 @@
+import { bookingScope } from './access.js';
+import type { AuthUser } from '../../middlewares/auth.js';
+import type { Prisma } from '../../generated/prisma/client.js';
+import { notifyBooking } from '../../lib/mailer.js';
 import { occurrence, scheduleDate } from '../court/schedule.js';
 import { prisma } from '../../lib/prisma.js';
 import { AppError } from '../../lib/app-error.js';
 
 const bookingInclude = {
+  review: { select: { status: true } },
   courtSlot: {
     include: {
       court: { select: { id: true, name: true, area: true, address: true, providerId: true } },
@@ -14,21 +19,16 @@ const bookingInclude = {
 
 export const listBookings = async (
   userId: string,
-  role: string,
+  role: AuthUser['role'],
   page: number,
   pageSize: number,
   history: boolean,
 ) => {
-  const ownership =
-    role === 'admin'
-      ? {}
-      : role === 'provider'
-        ? { courtSlot: { court: { providerId: userId } } }
-        : { userId };
-  const status = history
+  const ownership = bookingScope({ role, id: userId });
+  const status: Prisma.BookingWhereInput['status'] = history
     ? { in: ['COMPLETED', 'CANCELLED', 'EXPIRED'] }
     : { notIn: ['COMPLETED', 'CANCELLED', 'EXPIRED'] };
-  const where = { ...ownership, status } as any;
+  const where = { ...ownership, status };
   const [items, total] = await prisma.$transaction([
     prisma.booking.findMany({
       where,
@@ -103,7 +103,7 @@ export const createBooking = async (
           409,
           'The time or price changed. Check the latest schedule before booking.',
         );
-      return tx.booking.create({
+      const created = await tx.booking.create({
         data: {
           userId,
           courtSlotId,
@@ -114,6 +114,8 @@ export const createBooking = async (
         },
         include: bookingInclude,
       });
+      await notifyBooking(tx, created.id, 'Booking', 'HELD');
+      return created;
     });
   } catch (error) {
     if (!(error instanceof Error && 'code' in error && error.code === 'P2002')) throw error;
@@ -201,6 +203,7 @@ export const updateBookingStatus = async (
       }
     }
 
+    await notifyBooking(tx, id, 'Booking', status);
     return tx.booking.update({
       where: {
         id,
@@ -244,6 +247,7 @@ export const updatePaymentStatus = async (
     if (status === 'PAID') {
       await tx.booking.update({ where: { id }, data: { status: 'PAID' } });
     }
+    if (payment.status !== status) await notifyBooking(tx, id, 'Payment', status);
     return tx.payment.update({
       where: { bookingId: id },
       data: { status, paidAt: status === 'PAID' ? new Date() : null },

@@ -101,3 +101,13 @@ export type Verification = Prisma.VerificationModel
  * 
  */
 export type Jwks = Prisma.JwksModel
+/**
+ * Model Review
+ * 
+ */
+export type Review = Prisma.ReviewModel
+/**
+ * Model EmailJob
+ * 
+ */
+export type EmailJob = Prisma.EmailJobModel

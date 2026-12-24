@@ -1,3 +1,4 @@
+import { notifyBooking } from '../../lib/mailer.js';
 import { randomBytes } from 'node:crypto';
 
 import { prisma } from '../../lib/prisma.js';
@@ -57,7 +58,7 @@ const closePaymentAttempt = async (
 
     if (attempt.count === 0) return;
 
-    await tx.payment.updateMany({
+    const failed = await tx.payment.updateMany({
       where: {
         bookingId,
         checkoutId: transactionId,
@@ -68,6 +69,7 @@ const closePaymentAttempt = async (
         checkoutId: null,
       },
     });
+    if (failed.count) await notifyBooking(tx, bookingId, 'Payment', status);
   });
 };
 export const initiatePayment = async (userId: string, data: InitiatePaymentInput) => {
@@ -200,6 +202,7 @@ export const initiatePayment = async (userId: string, data: InitiatePaymentInput
       },
     });
 
+    if (payment.status !== 'PENDING') await notifyBooking(tx, booking.id, 'Payment', 'PENDING');
     return {
       type: 'NEW' as const,
       transactionId,
@@ -469,6 +472,7 @@ export const reconcilePayment = async (transactionId: string, validationId?: str
         },
       });
 
+      await notifyBooking(tx, bookingId, 'Payment', 'REVIEW');
       return {
         bookingId,
         status: 'REVIEW',
@@ -509,6 +513,7 @@ export const reconcilePayment = async (transactionId: string, validationId?: str
       },
     });
 
+    await notifyBooking(tx, bookingId, 'Payment', 'PAID');
     return {
       bookingId,
       status: 'PAID',

@@ -62,7 +62,9 @@ export const ModelName = {
   Session: 'Session',
   Account: 'Account',
   Verification: 'Verification',
-  Jwks: 'Jwks'
+  Jwks: 'Jwks',
+  Review: 'Review',
+  EmailJob: 'EmailJob'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -259,6 +261,31 @@ export const JwksScalarFieldEnum = {
 } as const
 
 export type JwksScalarFieldEnum = (typeof JwksScalarFieldEnum)[keyof typeof JwksScalarFieldEnum]
+
+
+export const ReviewScalarFieldEnum = {
+  bookingId: 'bookingId',
+  rating: 'rating',
+  comment: 'comment',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReviewScalarFieldEnum = (typeof ReviewScalarFieldEnum)[keyof typeof ReviewScalarFieldEnum]
+
+
+export const EmailJobScalarFieldEnum = {
+  id: 'id',
+  to: 'to',
+  subject: 'subject',
+  message: 'message',
+  link: 'link',
+  attempts: 'attempts',
+  nextRun: 'nextRun'
+} as const
+
+export type EmailJobScalarFieldEnum = (typeof EmailJobScalarFieldEnum)[keyof typeof EmailJobScalarFieldEnum]
 
 
 export const SortOrder = {

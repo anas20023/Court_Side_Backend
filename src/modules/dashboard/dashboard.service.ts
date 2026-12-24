@@ -1,29 +1,38 @@
 import { BookingStatus, PaymentStatus } from '../../generated/prisma/enums.js';
 import { prisma } from '../../lib/prisma.js';
 
-export const getStats = async (userId: string) => {
+import { bookingScope } from '../booking/access.js';
+import type { AuthUser } from '../../middlewares/auth.js';
+
+export const getStats = async (user: AuthUser) => {
+  const scope = bookingScope(user);
   const today = new Date(
     new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(new Date()),
   );
 
-  const [bookingGroups, paymentGroups, upcoming] = await Promise.all([
+  const [bookingGroups, paymentGroups, upcoming, paid] = await Promise.all([
     prisma.booking.groupBy({
       by: ['status'],
-      where: { userId },
+      where: scope,
       _count: { _all: true },
     }),
     prisma.payment.groupBy({
       by: ['status'],
-      where: { booking: { userId } },
+      where: { booking: scope },
       _count: { _all: true },
       _sum: { amountMinor: true },
     }),
     prisma.booking.count({
       where: {
-        userId,
+        ...scope,
         bookingDate: { gte: today },
         status: { in: [BookingStatus.PAID, BookingStatus.APPROVED] },
       },
+    }),
+    prisma.payment.groupBy({
+      by: ['currency'],
+      where: { booking: scope, status: 'PAID' },
+      _sum: { amountMinor: true },
     }),
   ]);
 
@@ -54,6 +63,10 @@ export const getStats = async (userId: string) => {
       byStatus: bookingsByStatus,
     },
     payments: {
+      paidByCurrency: paid.map((row) => ({
+        currency: row.currency,
+        amountMinor: row._sum.amountMinor ?? 0,
+      })),
       totalSpentMinor: paymentsByStatus.PAID.amountMinor,
       totalRefundedMinor: paymentsByStatus.REFUNDED.amountMinor,
       byStatus: paymentsByStatus,
