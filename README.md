@@ -27,11 +27,25 @@ Public web and API links are awaiting confirmation. For local development, open 
 
 ## Tech stack
 
-**Web** · Next.js 16, React 19, Tailwind CSS, Recharts and Better Auth
+| Area | Technologies |
+| --- | --- |
+| Runtime and API | Node.js 24, Express 5, TypeScript 5 |
+| Database | PostgreSQL, Prisma 7, node-postgres |
+| Authentication | Better Auth tokens verified with jose and the frontend’s JWKS endpoint |
+| Validation and HTTP security | Zod 4, Helmet, CORS |
+| Payments and invoices | SSLCOMMERZ sandbox, PDFKit |
+| Media and email | ImageKit, Nodemailer |
+| Tests | Node.js test runner, tsx |
 
-**API** · Express 5, TypeScript, Zod, Prisma and PostgreSQL
+## SSLCOMMERZ sandbox
 
-**Integrations** · ImageKit, SSLCOMMERZ sandbox, Nodemailer and PDFKit
+**The API uses `https://sandbox.sslcommerz.com` for test transactions.** Changing the store credentials alone will not enable live payments. Sandbox transactions still update bookings and can queue emails, so use a test database and test recipients.
+
+1. Set `SSLCOMMERZ_STORE_ID` and `SSLCOMMERZ_STORE_PASSWORD` in the backend `.env` using your sandbox store credentials.
+2. Set `BACKEND_URL` to a publicly reachable HTTPS origin for gateway callbacks. Leave off `/api/v1`. The API builds the callback paths under `/api/v1/payments/` for `success`, `fail`, `cancel` and `ipn`.
+3. Set `CLIENT_URL` to the frontend origin so the browser returns to `/payment/result` after checkout.
+
+Checkout requires a pending reservation of at least **BDT 10**. The API verifies the transaction ID, currency and amount with SSLCOMMERZ before marking a booking paid. Late or risky payments go to review.
 
 ## Design decision
 
